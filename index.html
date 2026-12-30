@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="logo.png" />
   <title>BioForge — Visual Bioinformatics &amp; Molecular Pipelines in Pure Rust</title>
   <meta name="description" content="A fast, local-first, visual bioinformatics &amp; molecular workflow builder written in pure Rust — with a built-in Gemini AI Pipeline Copilot and native 3D PDB viewer." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -82,14 +83,11 @@
       font-size: 18px;
     }
 
-    .brand-badge {
-      background: var(--primary-container);
-      color: #d3e3fd;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 10px;
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
     }
 
     .nav-links {
@@ -400,7 +398,7 @@
   <header>
     <div class="container nav">
       <a class="brand" href="#">
-        <span class="brand-badge">BF</span>
+        <img src="logo.png" alt="BioForge" class="brand-logo" />
         BioForge
       </a>
       <nav class="nav-links">

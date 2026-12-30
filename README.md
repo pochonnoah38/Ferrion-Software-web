@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.png" alt="BioForge Logo" width="110" />
+  <img src="logo.png" alt="BioForge Logo" width="110" />
 </p>
 
 # BioForge
@@ -27,8 +27,11 @@ BioForge integrates **Google Gemini (`gemini-2.5-flash`)** directly into the rig
 
 ## Screenshots
 
+### Multi-Omics Visual Pipeline & Sub-Pipelines
+![BioForge Multi-Omics Canvas](screenshots/bioforge_canvas_multiomics.jpg)
+
 ### Native 3D Protein & Molecule Viewer (`.pdb`)
-![BioForge 3D Protein Viewer](docs/screenshots/protein_3d_viewer.png)
+![BioForge 3D Protein Viewer](screenshots/protein_3d_viewer.png)
 
 ---
 
@@ -47,19 +50,10 @@ BioForge integrates **Google Gemini (`gemini-2.5-flash`)** directly into the rig
 
 ---
 
-## Quick Start
+## Download & Quick Start
 
-### Requirements
-- [Rust](https://www.rust-lang.org/tools/install) (edition 2024)
-
-### Build & Run
-```bash
-# Launch the visual desktop app
-cargo run --release
-
-# Run the test suite
-cargo test
-```
+- **Website**: https://pochonnoah38.github.io/bioforge-site/
+- **Windows Installer (64-bit)**: [Download BioForge-Setup-0.1.0.exe](downloads/BioForge-Setup-0.1.0.exe) *(macOS & Linux builds coming soon)*
 
 ### CLI Usage (`.bfp` pipelines)
 ```bash
@@ -87,6 +81,6 @@ See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for full attributions.
 
 ## License & Disclaimer
 
-Proprietary End-User License Agreement (Freeware — Research & Educational Use Only, All Rights Reserved) — see [LICENSE](LICENSE).
+Proprietary End-User License Agreement (Freeware — Research & Educational Use Only, All Rights Reserved) — see [EULA.txt](EULA.txt).
 
 > **Disclaimer**: *For Research and Educational Use Only — Not intended for clinical diagnosis or medical decisions.*

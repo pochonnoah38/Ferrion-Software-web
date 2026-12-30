@@ -434,38 +434,12 @@
         Windows 10 / 11 (64-bit) &nbsp;·&nbsp; macOS &amp; Linux builds coming soon
       </p>
 
-      <div class="dag-showcase">
-        <div class="dag-flow">
-          <div class="node-card">
-            <div class="node-head"><span class="chip chip-green">IMPORT</span><span class="node-title">S24_R1.fastq.gz</span></div>
-            <div class="node-meta">IN: file &nbsp;&nbsp; OUT: 12 seq</div>
-            <div class="node-ok">✓ 12 sequences loaded</div>
-          </div>
-          <span class="arrow">→</span>
-          <div class="node-card">
-            <div class="node-head"><span class="chip chip-blue">QC</span><span class="node-title">Quality Control</span></div>
-            <div class="node-meta">IN: 12 seq &nbsp; OUT: 12 seq</div>
-            <div class="node-ok">✓ Q35.8 · N50 195 bp</div>
-          </div>
-          <span class="arrow">→</span>
-          <div class="node-card">
-            <div class="node-head"><span class="chip chip-amber">TRIM</span><span class="node-title">Strict Filter</span></div>
-            <div class="node-meta">IN: 12 seq &nbsp; OUT: 8 seq</div>
-            <div class="node-ok">✓ 8/12 kept (108 bp cut)</div>
-          </div>
-          <span class="arrow">→</span>
-          <div class="node-card">
-            <div class="node-head"><span class="chip chip-purple">ALIGN</span><span class="node-title">RefSeq Panel</span></div>
-            <div class="node-meta">IN: 8 seq &nbsp;&nbsp; OUT: 8 seq</div>
-            <div class="node-ok">✓ 7/8 mapped (99.8%)</div>
-          </div>
-          <span class="arrow">→</span>
-          <div class="node-card">
-            <div class="node-head"><span class="chip chip-rose">EXPORT</span><span class="node-title">Lab Report PDF</span></div>
-            <div class="node-meta">IN: 8 seq &nbsp;&nbsp; OUT: PDF</div>
-            <div class="node-ok">✓ Timestamped folder</div>
-          </div>
-        </div>
+      <div class="dag-showcase" style="padding: 12px;">
+        <img
+          src="screenshots/bioforge_canvas_multiomics.jpg"
+          alt="BioForge Multi-Omics Visual Pipeline Interface"
+          style="width: 100%; border-radius: 16px; display: block;"
+        />
       </div>
     </div>
   </section>

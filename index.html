@@ -408,26 +408,26 @@
         <a href="#compare">Compare</a>
         <a href="#cli">CLI</a>
       </nav>
-      <a class="btn btn-primary" href="https://github.com/pochonnoah38/bioforge" target="_blank" rel="noopener">
-        GitHub Repo
+      <a class="btn btn-primary" href="downloads/BioForge-Setup-0.1.0.exe" download>
+        Download Setup
       </a>
     </div>
   </header>
 
   <section class="hero dot-bg">
     <div class="container">
-      <div class="pill-tag">Open-Source MIT · Pure Rust · Local-First · Material Design 3</div>
+      <div class="pill-tag">Free Desktop App · Native Rust · Local-First · Material Design 3</div>
       <h1>Visual Bioinformatics &amp; Molecular Pipelines. <span>Zero Terminal Required.</span></h1>
       <p>
         BioForge bridges <strong>Galaxy</strong> (visual, but web-bound) and <strong>Nextflow / Snakemake</strong> (fast, but code-only).
-        Build reproducible DNA &amp; 3D molecular workflows visually, let <strong>Gemini AI</strong> generate pipelines in plain language, or execute <code>.bfp</code> files headlessly from the CLI.
+        Build reproducible DNA &amp; 3D molecular workflows visually with <strong>Rust-Bio</strong>, <strong>RDKit</strong> &amp; <strong>Biopython</strong>, let <strong>Gemini AI</strong> generate pipelines in plain language, or execute <code>.bfp</code> files headlessly from the CLI.
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="downloads/BioForge-Setup-0.1.0.exe" download>
           Download BioForge Setup (.exe — 5.0 MB)
         </a>
-        <a class="btn btn-outlined" href="https://github.com/pochonnoah38/bioforge" target="_blank" rel="noopener">
-          View Source on GitHub
+        <a class="btn btn-outlined" href="#features">
+          Explore Features
         </a>
       </div>
 
@@ -504,18 +504,18 @@
         </div>
         <div class="card">
           <span class="chip chip-green">DNA ENGINE</span>
-          <h3>Multi-Core Native Bioinformatics</h3>
-          <p>Reads <code>.fasta</code>, <code>.fastq</code>, <code>.gz</code> &amp; <code>.csv</code>. Computes Phred Q20/Q30, N50, GC%, 3' trimming, and parallel <code>rayon</code> k-mer + Smith-Waterman alignment.</p>
+          <h3>Powered by Rust-Bio</h3>
+          <p>Reads <code>.fasta</code>, <code>.fastq</code>, <code>.gz</code> &amp; <code>.csv</code>. QC (N50, Q20/Q30), trimming, PCR deduplication, Smith-Waterman alignment, <code>.vcf</code> variant calling, ORF translation &amp; motifs.</p>
         </div>
         <div class="card">
           <span class="chip chip-teal">CHEMISTRY &amp; 3D</span>
-          <h3>3D Structures &amp; Molecular Analysis</h3>
-          <p>Native <code>.pdb</code> viewer, Hill formula, IUPAC molar mass (g/mol), covalent bond lengths (Å), H/water filtering, and automatic DNA → 3D B-DNA double helix export.</p>
+          <h3>RDKit, Biopython &amp; Native 3D</h3>
+          <p>SMILES standardization, Lipinski descriptors (LogP, TPSA), ETKDGv3/MMFF94 3D conformers, <code>.sdf</code> &amp; 2D <code>.svg</code> export, H-bond contacts, and optimal Kabsch 3D RMSD.</p>
         </div>
         <div class="card">
           <span class="chip chip-rose">REPORTING</span>
-          <h3>Timestamped Reproducible Reports</h3>
-          <p>Every run writes into its own <code>YYYY-MM-DD_HH-MM-SS[_SampleID]/</code> subfolder with embedded-font PDF reports, vector charts, CSV tables, and audit logs.</p>
+          <h3>Sub-Pipelines &amp; Audit Reports</h3>
+          <p>Group reusable logic into <strong>Sub-Pipeline (Function)</strong> nodes, call external CLI tools, and export timestamped PDF, VCF, SDF, SVG, PDB, CSV &amp; FASTA reports.</p>
         </div>
         <div class="card">
           <span class="chip chip-amber">AUTOMATION</span>
@@ -612,23 +612,26 @@
     <div class="container">
       <h2 class="section-title">Visual Design, CLI Automation</h2>
       <p class="section-sub">Build once visually, then run anywhere from the command line.</p>
-      <pre><code># Build from source (Rust 2024)
-git clone https://github.com/pochonnoah38/bioforge.git
-cd bioforge
-cargo run --release
+      <pre><code># Open a saved .bfp pipeline in the desktop editor
+bioforge pipelines/panel_respiratoire_s24.bfp
 
 # Execute any saved .bfp pipeline headlessly
 bioforge execute pipelines/panel_respiratoire_s24.bfp
-bioforge execute pipelines/diazote_n2_3d.bfp</code></pre>
+bioforge execute pipelines/screening_smiles_lipinski_3d.bfp</code></pre>
     </div>
   </section>
 
   <footer>
     <div class="container">
       <p>
-        <strong>BioForge</strong> — Open-Source under the MIT License · Built in Rust by
-        <a href="https://github.com/pochonnoah38" target="_blank" rel="noopener">pochonnoah38</a>
-        · <a href="https://github.com/pochonnoah38/bioforge" target="_blank" rel="noopener">GitHub Repository</a>
+        &copy; 2026 <strong>BioForge</strong> — All Rights Reserved · Powered by
+        <a href="https://rust-bio.github.io" target="_blank" rel="noopener">Rust-Bio</a> (MIT),
+        <a href="https://www.rdkit.org" target="_blank" rel="noopener">RDKit</a> (BSD-3-Clause),
+        <a href="https://biopython.org" target="_blank" rel="noopener">Biopython</a> (BSD-3-Clause) &amp;
+        <a href="https://crates.io/crates/mendeleev" target="_blank" rel="noopener">mendeleev</a> (MIT).
+      </p>
+      <p style="margin-top: 8px; font-size: 12px;">
+        For Research and Educational Use Only — Not intended for clinical diagnosis or medical decisions.
       </p>
     </div>
   </footer>

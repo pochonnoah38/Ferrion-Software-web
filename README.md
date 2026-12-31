@@ -1,4 +1,4 @@
-<p align="center">
+﻿<p align="center">
   <img src="logo.png" alt="Ferrion Software Logo" width="110" />
 </p>
 
@@ -52,7 +52,7 @@ Ferrion Software integrates **Google Gemini (`gemini-2.5-flash`)** directly into
 
 ## Download & Quick Start
 
-- **Website**: https://pochonnoah38.github.io/bioforge-site/
+- **Website**: https://pochonnoah38.github.io/Ferrion-Software-web/
 - **Windows Installer (64-bit)**: [Download FerrionSoftware-Setup-0.1.0.exe](downloads/FerrionSoftware-Setup-0.1.0.exe) *(macOS & Linux builds coming soon)*
 
 ### CLI Usage (`.frp` pipelines)

@@ -1,6 +1,6 @@
 # Third-Party Licenses & Scientific Attributions
 
-BioForge relies on peer-reviewed, open-source scientific and system libraries. All third-party dependencies use permissive licenses compatible with both open-source and commercial distribution.
+Ferrion Software relies on peer-reviewed, open-source scientific and system libraries. All third-party dependencies use permissive licenses compatible with both open-source and commercial distribution.
 
 ## Scientific Engines
 

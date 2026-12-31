@@ -1,6 +1,6 @@
-FERRION — END-USER LICENSE AGREEMENT (EULA)
+﻿FERRION — END-USER LICENSE AGREEMENT (EULA)
 Copyright (c) 2026 Noah Pochon, operating as Ferrion Software ("the Author"). All Rights Reserved.
-Contact: pochon.noah.38@gmail.com
+Contact: ferrionsoftware@gmail.com
 
 IMPORTANT — READ CAREFULLY BEFORE INSTALLING OR USING THIS SOFTWARE.
 By installing, copying, or using Ferrion Software ("the Software"), you agree to be bound by the terms of this End-User License Agreement ("Agreement"). If you do not agree, do not install or use the Software.

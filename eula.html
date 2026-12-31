@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <title>EULA — Ferrion Software</title>
+  <meta name="description" content="End-User License Agreement (EULA) for Ferrion Software." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #111318;
+      --bg-panel: #191c20;
+      --bg-card: #1f2228;
+      --border: #363942;
+      --text: #e2e2e9;
+      --muted: #a8abb4;
+      --primary: #a8c7fa;
+      --on-primary: #062e6f;
+      --rose-bg: #8c1d18;
+      --rose-fg: #f2b8b5;
+      --amber-bg: #5e3800;
+      --amber-fg: #ffb951;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .dot-bg {
+      background-image: radial-gradient(#2c303a 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(25, 28, 32, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+    }
+
+    .btn-outlined {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-outlined:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    main {
+      padding: 56px 0 72px;
+    }
+
+    .doc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px 44px;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 34px);
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .meta {
+      font-size: 14px;
+      color: var(--muted);
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .notice-box {
+      background: rgba(94, 56, 0, 0.25);
+      border: 1px solid rgba(255, 185, 81, 0.35);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 32px;
+      font-size: 14px;
+      color: var(--amber-fg);
+    }
+
+    .notice-box strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    .danger-box {
+      background: rgba(140, 29, 24, 0.22);
+      border: 1px solid rgba(242, 184, 181, 0.35);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-top: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--rose-fg);
+    }
+
+    section {
+      margin-bottom: 30px;
+    }
+
+    section:last-child {
+      margin-bottom: 0;
+    }
+
+    h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      font-size: 14.5px;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    ul {
+      padding-left: 22px;
+      margin: 8px 0 12px;
+    }
+
+    li {
+      font-size: 14.5px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 6px;
+      color: var(--primary);
+    }
+
+    .caps-block {
+      font-size: 13.5px;
+      color: var(--muted);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-top: 8px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    @media (max-width: 640px) {
+      .doc-card { padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body class="dot-bg">
+  <header>
+    <div class="nav-container nav">
+      <a class="brand" href="index.html">
+        <img src="logo.png" alt="Ferrion Software" class="brand-logo" />
+        Ferrion Software
+      </a>
+      <a class="btn-outlined" href="index.html">&larr; Back to Home</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <article class="doc-card">
+        <span class="pill-tag">LEGAL · END-USER LICENSE AGREEMENT</span>
+        <h1>FERRION — End-User License Agreement (EULA)</h1>
+        <div class="meta">
+          Copyright &copy; 2026 <strong>Noah Pochon</strong>, operating as <strong>Ferrion Software</strong> ("the Author"). All Rights Reserved.<br />
+          Contact: <a href="mailto:ferrionsoftware@gmail.com">ferrionsoftware@gmail.com</a>
+        </div>
+
+        <div class="notice-box">
+          <strong>IMPORTANT — READ CAREFULLY BEFORE INSTALLING OR USING THIS SOFTWARE.</strong>
+          By installing, copying, or using Ferrion Software ("the Software"), you agree to be bound by the terms of this End-User License Agreement ("Agreement"). If you do not agree, do not install or use the Software.
+        </div>
+
+        <section>
+          <h2>1. Ownership &amp; Proprietary Rights</h2>
+          <p>
+            The Software is proprietary, closed-source software owned exclusively by Noah Pochon, operating as Ferrion Software ("the Author"). All intellectual property rights, title, and interest in and to the Software remain exclusively with the Author. This Agreement grants you a limited, revocable, non-exclusive, non-transferable license to use the Software and does not constitute a sale of any rights.
+          </p>
+        </section>
+
+        <section>
+          <h2>2. Permitted Use (Research &amp; Educational Use Only)</h2>
+          <p>You are granted a free license to install and use the Software strictly for:</p>
+          <ul>
+            <li>Academic and scientific research;</li>
+            <li>Educational and student use;</li>
+            <li>Personal, non-commercial evaluation.</li>
+          </ul>
+          <p>
+            Commercial production use, enterprise deployment, resale, or redistribution of the Software requires a separate written commercial license from the Author.
+          </p>
+        </section>
+
+        <section>
+          <h2>3. Restrictions</h2>
+          <p>You may <strong>NOT</strong>:</p>
+          <ul>
+            <li>Copy, redistribute, sublicense, rent, lease, or sell the Software;</li>
+            <li>Reverse engineer, decompile, disassemble, or attempt to derive the source code of the Software, except where explicitly permitted by applicable law;</li>
+            <li>Remove or alter any copyright, trademark, or legal notices included in the Software.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>4. Strict Prohibition of Medical or Clinical Use</h2>
+          <div class="danger-box">
+            THE SOFTWARE IS NOT A MEDICAL DEVICE AND HAS NOT BEEN CERTIFIED OR APPROVED BY ANY REGULATORY AUTHORITY (INCLUDING FDA OR CE MARKING).<br /><br />
+            THE SOFTWARE MUST NOT BE USED FOR CLINICAL DIAGNOSIS, PATIENT CARE, MEDICAL DECISIONS, THERAPEUTIC GUIDANCE, OR ANY HEALTHCARE OR LIFE-CRITICAL PURPOSE.
+          </div>
+        </section>
+
+        <section>
+          <h2>5. No Warranty ("AS IS")</h2>
+          <p class="caps-block">
+            THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, COMPLETENESS, OR NON-INFRINGEMENT.
+          </p>
+        </section>
+
+        <section>
+          <h2>6. Limitation of Liability — User Responsibility for Output Data</h2>
+          <p class="caps-block">
+            IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR EXEMPLARY DAMAGES ARISING OUT OF OR IN CONNECTION WITH THE USE OR INABILITY TO USE THE SOFTWARE.
+          </p>
+          <p style="margin-top: 14px;"><strong>You are solely responsible for:</strong></p>
+          <ul>
+            <li>How you configure, execute, and use the Software;</li>
+            <li>Independently verifying and validating all output data, alignments, variant calls, molecular descriptors, 3D structures, SDF/SVG/VCF/CSV/PDF files, and reports generated by the Software;</li>
+            <li>Any decisions, publications, analyses, or actions taken based on the Software's output.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>7. Privacy &amp; Zero Telemetry</h2>
+          <p>
+            The Software executes locally on your machine and does <strong>NOT</strong> collect, store, or transmit any usage telemetry, analytics, crash reports, or biological/chemical datasets to the Author.
+          </p>
+          <p>Optional external network connections occur only when you explicitly:</p>
+          <ul>
+            <li>Use the optional Gemini AI Pipeline Copilot (which sends only the pipeline graph JSON structure to Google's API using your own API key, subject to Google's terms of service — do not enter personally identifiable information or patient identities into pipeline names, sample IDs, or prompts);</li>
+            <li>Run chemistry/3D RMSD nodes for the first time without RDKit/Biopython installed (which downloads those open-source packages from PyPI via pip).</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>8. Third-Party Open-Source Libraries</h2>
+          <p>
+            Ferrion Software relies on third-party open-source scientific and system libraries (including Rust-Bio [MIT], RDKit [BSD-3-Clause], Biopython [BSD-3-Clause], and mendeleev [MIT]). Those components remain governed by their respective licenses as documented in <code>THIRD_PARTY_LICENSES.md</code>.
+          </p>
+        </section>
+
+        <section>
+          <h2>9. Governing Law &amp; Jurisdiction</h2>
+          <p>
+            This Agreement shall be governed by and construed in accordance with the laws of France, without regard to conflict-of-law principles. Any dispute arising out of or relating to this Agreement or the use of the Software shall be subject to the exclusive jurisdiction of the competent courts of France.
+          </p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="nav-container">
+      <p>
+        &copy; 2026 <strong>Noah Pochon — Ferrion Software</strong> · All Rights Reserved ·
+        <a href="index.html">Home</a> ·
+        <a href="THIRD_PARTY_LICENSES.md" target="_blank" rel="noopener">Third-Party Licenses</a> ·
+        <a href="mailto:ferrionsoftware@gmail.com">Contact</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

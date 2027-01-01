@@ -28,7 +28,7 @@ Ferrion Software integrates **Google Gemini (`gemini-2.5-flash`)** directly into
 ## Screenshots
 
 ### Multi-Omics Visual Pipeline & Sub-Pipelines
-![Ferrion Software Multi-Omics Canvas](screenshots/bioforge_canvas_multiomics.jpg)
+![Ferrion Software Multi-Omics Canvas](screenshots/ferrion_canvas_multiomics.png)
 
 ### Native 3D Protein & Molecule Viewer (`.pdb`)
 ![Ferrion Software 3D Protein Viewer](screenshots/protein_3d_viewer.png)

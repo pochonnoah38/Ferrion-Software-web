@@ -45,7 +45,7 @@ Ferrion Software targets the gap between:
 
 ### Core Principles
 - **Local-First & Offline Execution:** All computations run locally. No biological files are uploaded to any server.
-- **Deterministic DAG Execution:** Workflows are Directed Acyclic Graphs (DAGs) validated for cycles before execution and evaluated in deterministic topological order.
+- **Deterministic DAG Scheduling:** Workflows are Directed Acyclic Graphs (DAGs) validated for cycles before execution and scheduled in a deterministic topological order. *(Note: deterministic scheduling guarantees consistent node execution order, but does not by itself guarantee bit-for-bit scientific reproducibility across different OS/library versions — see [Appendix C](#appendix-c--reproducibility-guide-multi-user--classroom).)*
 - **Established Scientific Libraries:** Core algorithmic operations are delegated to recognized scientific libraries (`rust-bio`, `RDKit`, `Biopython`, `mendeleev`) rather than hand-rolled approximations.
 - **Visual Design + Headless CLI:** Design and inspect workflows visually, save them as portable `.frp` JSON files, and run them identically from the command line (`ferrion execute workflow.frp`).
 
@@ -230,28 +230,70 @@ Optional BYOK tab in the right panel: stores your Gemini API key in the OS encry
 
 ## Appendix A — Scientific Validation Report & Benchmarks
 
-The table below reports **measured results from Ferrion Software's automated unit & integration test suite (`cargo test`, 15/15 passing, 0 warnings)** alongside explicit gaps where independent external benchmarking is still pending.
+The tables below report **exact node coverage and measured results from Ferrion Software's automated unit & integration test suite (`cargo test`, 15/15 passing, 0 warnings)**, explicitly separating tested nodes from nodes currently verified only manually or lacking external concordance benchmarks.
 
-### A.1 Per-Node Verification Matrix
+### A.1 Complete 23-Node Automated Test Coverage Matrix
+
+Out of **23 total nodes**, **21 nodes** are exercised by automated tests in `cargo test` (`src/engine/mod.rs`), and **2 nodes** (`ManualInput`, `SyntheticGenerator`) are currently verified manually in the GUI (automated tests scheduled for v0.1.1):
+
+| Category | Node | Covered by `cargo test`? | Test Function(s) |
+| :--- | :--- | :---: | :--- |
+| **Input (5)** | `Import` (FASTA/FASTQ/`.gz`/CSV) | Yes | `test_demo_pipeline_end_to_end`, `test_gzip_fastq_import`, `test_panel_respiratoire_s24_bfp` |
+| | `ManualInput` | **No (GUI-only)** | Planned for v0.1.1 |
+| | `SyntheticGenerator` | **No (GUI-only)** | Planned for v0.1.1 |
+| | `ImportPdb` | Yes | `test_pdb_3d_loader`, `test_diazote_n2_chemistry_pipeline` |
+| | `ImportSmiles` | Yes | `test_smiles_30_molecules_lipinski_3d_sdf_svg` |
+| **DNA Operators (7)** | `QualityControl` | Yes | `test_demo_pipeline_end_to_end`, `test_gzip_fastq_import` |
+| | `Trimming` | Yes | `test_demo_pipeline_end_to_end`, `test_panel_respiratoire_s24_bfp` |
+| | `Deduplicate` | Yes | `test_orf_motif_and_deduplicate_operators` |
+| | `Alignment` | Yes | `test_demo_pipeline_end_to_end`, `test_panel_respiratoire_s24_bfp` |
+| | `VariantCalling` | Yes | `test_variant_calling_and_vcf_export` |
+| | `TranslateOrf` | Yes | `test_orf_motif_and_deduplicate_operators` |
+| | `MotifSearch` | Yes | `test_orf_motif_and_deduplicate_operators` |
+| **Chemistry & 3D (7)** | `SmilesStandardize` | Yes | `test_smiles_30_molecules_lipinski_3d_sdf_svg` |
+| | `LipinskiFilter` | Yes | `test_smiles_30_molecules_lipinski_3d_sdf_svg` |
+| | `SmilesTo3D` | Yes | `test_smiles_30_molecules_lipinski_3d_sdf_svg` |
+| | `MolecularAnalysis` | Yes | `test_diazote_n2_chemistry_pipeline` |
+| | `MolecularFilter` | Yes | `test_diazote_n2_chemistry_pipeline` |
+| | `MolecularContacts` | Yes | `test_contacts_rmsd_and_external_tool` |
+| | `Compare3D` (RMSD) | Partial | Protein Kabsch RMSD tested (`test_contacts_rmsd_and_external_tool`); small-molecule `GetBestRMS` unit test planned for v0.1.1 |
+| **Advanced (2)** | `SubPipeline` | Yes | `test_subpipeline_function_execution` |
+| | `ExternalTool` | Yes | `test_contacts_rmsd_and_external_tool` |
+| **Output (2)** | `Export` (`.pdf/.vcf/.sdf/.svg/.pdb/.fasta/.csv`) | Yes (7/7 formats) | `test_export_fasta_and_csv`, `test_fasta_to_pdb_export`, `test_variant_calling_and_vcf_export`, `test_smiles_30_molecules_lipinski_3d_sdf_svg` |
+| | `ProteinViewer3D` | Partial | Data/B-DNA pipeline output tested (`test_fasta_to_pdb_export`); interactive 3D rendering verified manually in GUI |
+
+### A.2 Per-Algorithm Verification Details
 
 | Node / Operation | Algorithm | Library / Implementation | Key Test Parameters | Test Dataset | Expected Reference Result | Measured Ferrion Result | Validation Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Import & QC** | FASTA/FASTQ/`.gz` Phred & N50 | `rust-bio` (`bio::io`) | Auto format, gzip | `sample_reads.fastq`, `test_reads.fastq.gz` | Exact read count, Phred Q20/Q30, GC% | Exact match (`test_gzip_fastq_import`, `test_demo_pipeline_end_to_end`) | **Tested (Internal)** |
-| **Trimming & Dedup** | 3' Phred trim + exact/revcomp dedup | Native Rust + `rust-bio::revcomp` | `min_len`, `min_q`, `revcomp=true` | Synthetic + `S24_R1_001.fastq` | Exact filtered read counts & revcomp collapse | Exact match (`test_orf_motif_and_deduplicate_operators`) | **Tested (Internal)** |
-| **Pairwise Alignment** | K-mer seed + Smith-Waterman local | `rust-bio::alignment::pairwise::Aligner` | `k=11`, `+2/-1/-2`, `min_id=80%` | `sample_reads.fastq` vs `reference_genes.fasta` | High-identity mapping to expected target genes | Exact expected alignments (`test_demo_pipeline_end_to_end`, `test_panel_respiratoire_s24_bfp`) | **Tested (Internal)** |
-| **Variant Calling** | Alignment-op SNP/Indel pileup | `rust-bio::AlignmentOperation` | `DP≥1`, `AF≥0.2`, `alt≥1` | Synthetic mutated reads vs reference | Known synthetic SNP & Indel emitted in VCF v4.2 | Exact POS/REF/ALT emitted (`test_variant_calling_and_vcf_export`) | **Tested (Internal); Not externally benchmarked (e.g., GIAB/NA12878)** |
-| **ORF & Motifs** | 6-frame translation & IUPAC search | `rust-bio` + Native Rust | `min_aa=20`, `EcoRI` (`GAATTC`) | Synthetic coding & restriction sequences | Expected ORF AA length & cut fragments | Exact match (`test_orf_motif_and_deduplicate_operators`) | **Tested (Internal)** |
-| **SMILES Std & Lipinski** | Salt strip, Uncharger, Crippen LogP, Ertl TPSA | **RDKit 2026.09.3** | `RO5` (`MW≤500, HBD≤5, HBA≤10, LogP≤5`) | 30 known drugs (`molecules_smiles.csv`) | Aspirin `LogP≈1.31`, Caffeine `LogP≈-1.03 / TPSA≈61.82`, Ibuprofen `LogP≈3.07`, Diclofenac `LogP≈4.36` | Exact RDKit values; 30/30 valid V2000 `.sdf` + 2D `.svg` (`test_smiles_30_molecules_lipinski_3d_sdf_svg`) | **Tested (Internal vs. RDKit Reference)** |
-| **3D Conformer Gen** | `ETKDGv3` + `MMFF94` | **RDKit 2026.09.3** | `relaxation_steps=100` | 30 drugs (`molecules_smiles.csv`) | Non-planar valid 3D coordinates in V2000 `.sdf` | 30/30 conformers generated & exported | **Tested (Internal)** |
-| **Molecular Formula / Mass** | IUPAC elemental weight summation | `mendeleev 0.8` | Standard IUPAC weights | `diazote_n2.pdb` ($\text{N}_2$), `water_h2o.pdb` ($\text{H}_2\text{O}$) | $\text{N}_2$: `28.014 g/mol`, bond `≈1.10 Å` | Exact match (`test_diazote_n2_chemistry_pipeline`) | **Tested (Internal)** |
-| **Protein 3D RMSD** | Optimal Kabsch superposition | **Biopython 1.89** (`Bio.PDB.Superimposer`) | `ca_only=true` | `demo_protein.pdb` vs 90°-rotated + translated copy | Rigid-body transform RMSD = `0.000 Å` | `RMSD < 0.001 Å` (`test_contacts_rmsd_and_external_tool`) | **Tested (Internal)** |
-| **Small-Mol 3D RMSD** | Symmetry-aware optimal RMSD | **RDKit 2026.09.3** (`rdMolAlign.GetBestRMS`) | Heavy atoms | Paired 3D conformers | Optimal symmetry-aware RMSD | Implemented & verified via worker | **Tested (Internal)** |
-| **Portable `.frp` & Schema** | `${FRP_DIR}` relativization + `schema_version` | Native Rust | `schema_version=1`, future `v99` rejection | `pipelines/portable_test.frp` | Universal `/` paths, clean execution, future version error | Exact match (`test_portable_frp_dir_paths`, `test_schema_version_validation`) | **Tested (Internal)** |
+| **Import & QC** | FASTA/FASTQ/`.gz` Phred & N50 | `rust-bio` (`bio::io`) | Auto format, gzip | `sample_reads.fastq` (12 reads), `test_reads.fastq.gz` | Exact read count, Phred Q20/Q30, GC% | Exact match | **Tested (Internal)** |
+| **Trimming & Dedup** | 3' Phred trim + exact/revcomp dedup | Native Rust + `rust-bio::revcomp` | `min_len`, `min_q`, `revcomp=true` | Synthetic + `S24_R1_001.fastq` | Exact filtered read counts & revcomp collapse | Exact match | **Tested (Internal)** |
+| **Pairwise Alignment** | K-mer seed + Smith-Waterman local | `rust-bio::alignment::pairwise::Aligner` | `k=11`, `+2/-1/-2`, `min_id=80%` | `sample_reads.fastq` vs `reference_genes.fasta` | High-identity mapping to expected target genes | Exact expected alignments | **Tested (Internal)** |
+| **Variant Calling** | Alignment-op SNP/Indel pileup | `rust-bio::AlignmentOperation` | `DP≥1`, `AF≥0.2`, `alt≥1` | Synthetic mutated reads vs reference | Known synthetic SNP & Indel emitted in VCF v4.2 | Exact POS/REF/ALT emitted | **Tested (Internal); Not externally benchmarked (e.g., GIAB/NA12878)** |
+| **SMILES Std & Lipinski** | Salt strip, Uncharger, Crippen LogP, Ertl TPSA | **RDKit 2026.09.3** | `RO5` (`MW≤500, HBD≤5, HBA≤10, LogP≤5`) | 30 known drugs (`molecules_smiles.csv`) | Aspirin `LogP≈1.31`, Caffeine `LogP≈-1.03 / TPSA≈61.82`, Ibuprofen `LogP≈3.07`, Diclofenac `LogP≈4.36` | Exact RDKit values; 30/30 valid V2000 `.sdf` + 2D `.svg` | **Tested (Internal vs. RDKit Reference)** |
+| **3D Conformer Gen** | `ETKDGv3` + `MMFF94` | **RDKit 2026.09.3** | `relaxation_steps=100` | 30 drugs (`molecules_smiles.csv`) | Valid 3D coordinates in V2000 `.sdf` | 30/30 conformers generated & exported | **Tested (Internal)** |
+| **Molecular Formula / Mass** | IUPAC elemental weight summation | `mendeleev 0.8` | Standard IUPAC weights | `diazote_n2.pdb` ($\text{N}_2$), `water_h2o.pdb` ($\text{H}_2\text{O}$) | $\text{N}_2$: `28.014 g/mol`, bond `≈1.10 Å` | Exact match | **Tested (Internal)** |
+| **Protein 3D RMSD** | Optimal Kabsch superposition | **Biopython 1.89** (`Bio.PDB.Superimposer`) | `ca_only=true` | `demo_protein.pdb` (130 atoms, 32 res) vs 90°-rotated + translated copy | Rigid-body transform RMSD = `0.000 Å` | `RMSD < 0.001 Å` | **Tested (Internal)** |
+| **Portable `.frp` & Schema** | `${FRP_DIR}` relativization + `schema_version` | Native Rust | `schema_version=1`, future `v99` rejection | `pipelines/portable_test.frp` | Universal `/` paths, clean execution, future version error | Exact match | **Tested (Internal)** |
 
-### A.2 Measured Execution Performance (Reference Machine: Windows 11 x86_64)
-- **Full 15-test automated suite (debug build, including 30-molecule RDKit ETKDGv3/MMFF94 3D generation + SVG + SDF + Biopython RMSD + Rust-Bio alignment):** `~10.3 seconds` total.
-- **25-node Multi-Omics Master template (`05_enterprise_multiomics_master_HARD.frp`, release binary):** `< 5 seconds` end-to-end (after RDKit/Biopython are installed).
-- **Planned External Benchmarks (v0.1.1+):** Quantitative concordance comparison against `bcftools` / `minimap2` on public amplicon datasets and `PyMOL align` on RCSB PDB homolog pairs (e.g., `1UBQ` vs `1CRN` / NMR ensembles).
+### A.3 Measured Performance Benchmarks (Hardware, Dataset Sizes & Cold vs. Warm)
+
+**Reference Hardware & Software Environment:**
+- **CPU:** AMD Ryzen 5 3550H (4 physical cores / 8 logical threads)
+- **RAM:** 13.9 GB
+- **OS:** Microsoft Windows 11 Pro (`10.0.26300`)
+- **Runtime:** `ferrion v0.1.0` (optimized release binary: `opt-level=3`, `lto=true`), Python `3.14.6`, RDKit `2026.09.3`, Biopython `1.89`
+
+**Measured Results:**
+
+| Benchmark | Workload / Dataset Size | Condition | Measured Time |
+| :--- | :--- | :--- | :--- |
+| **`05_enterprise_multiomics_master_HARD.frp`** (25 nodes, 3 nested sub-pipelines, 5 exported files: `.pdf`, `.vcf`, `.sdf`, `.svg`, `.pdb`) | `sample_reads.fastq` (12 reads) + `reference_genes.fasta` + `molecules_smiles.csv` (30 drugs, ETKDGv3/MMFF94) + `demo_protein.pdb` (130 atoms, 32 res) — 4 Python worker calls + Rust-Bio | **Warm** (`rdkit` & `biopython` already installed) | **`11.06 s`** engine (`11.17 s` wall clock) |
+| **Pure-Rust DNA pipelines** (e.g., `01_ngs_quick_qc_report.frp`) | 12–25 targeted FASTQ reads, no Python worker invoked | **Warm / Cold** (no Python needed) | **`< 100 ms`** |
+| **First-ever Chemistry/RMSD run (Cold)** | Any pipeline triggering `pip install --quiet rdkit biopython` | **Cold** (first use on a machine without RDKit/Biopython) | **Warm time + ~30–90 s** (network & wheel-cache dependent) |
+| **Automated test suite (`cargo test`, debug build)** | 15 unit/integration tests (including 30-molecule RDKit 3D + SVG + SDF + Biopython RMSD) | **Warm** | **`10.34 s`** |
+
+- **Planned External Benchmarks (v0.1.1+):** Large-scale FASTQ scaling curves (10k / 100k reads), concordance comparison against `bcftools` / `minimap2` on public amplicon datasets, and `PyMOL align` concordance on RCSB PDB homolog pairs (e.g., `1UBQ`, `1CRN`).
 
 ---
 

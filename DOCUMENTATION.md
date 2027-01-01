@@ -13,21 +13,25 @@
 ## Table of Contents
 
 1. [Overview & Design Philosophy](#1-overview--design-philosophy)
-2. [Architecture & Scientific Engines](#2-architecture--scientific-engines)
+2. [Architecture & Established Scientific Libraries](#2-architecture--established-scientific-libraries)
+   - [2.1 Python Worker, Environment & Package Management](#21-python-worker-environment--package-management)
 3. [Installation & Prerequisites](#3-installation--prerequisites)
 4. [User Interface Guide](#4-user-interface-guide)
 5. [Complete Node Reference (23 Nodes)](#5-complete-node-reference-23-nodes)
-   - [Input Nodes (5)](#51-input-nodes-5)
-   - [DNA / Genomics Operators (7)](#52-dna--genomics-operators-7)
-   - [Chemistry & 3D Structural Operators (7)](#53-chemistry--3d-structural-operators-7)
-   - [Advanced Operators (2)](#54-advanced-operators-2)
-   - [Output & Visualization Nodes (2)](#55-output--visualization-nodes-2)
+   - [5.1 Input Nodes (5)](#51-input-nodes-5)
+   - [5.2 DNA / Genomics Operators (7) & Variant Calling Methodology](#52-dna--genomics-operators-7--variant-calling-methodology)
+   - [5.3 Chemistry & 3D Structural Operators (7)](#53-chemistry--3d-structural-operators-7)
+   - [5.4 Advanced Operators (2) & External Tool Risk Model](#54-advanced-operators-2--external-tool-risk-model)
+   - [5.5 Output & Visualization Nodes (2)](#55-output--visualization-nodes-2)
 6. [Export Formats & Timestamped Runs](#6-export-formats--timestamped-runs)
 7. [The `.frp` Workflow Format & Portable Paths (`${FRP_DIR}`)](#7-the-frp-workflow-format--portable-paths-frp_dir)
 8. [Headless CLI Automation](#8-headless-cli-automation)
 9. [Bundled Workflow Templates](#9-bundled-workflow-templates)
 10. [Optional Gemini AI Copilot](#10-optional-gemini-ai-copilot)
 11. [Privacy, Security & Licensing](#11-privacy-security--licensing)
+12. [Appendix A — Scientific Validation Report & Benchmarks](#appendix-a--scientific-validation-report--benchmarks)
+13. [Appendix B — Security Whitepaper](#appendix-b--security-whitepaper)
+14. [Appendix C — Reproducibility Guide (Multi-User & Classroom)](#appendix-c--reproducibility-guide-multi-user--classroom)
 
 ---
 
@@ -35,86 +39,72 @@
 
 **Ferrion Software** is a local-first, visual node-graph workflow engine for **DNA genomics**, **cheminformatics**, and **3D structural biology**, built as a lightweight (~5 MB) native desktop application in **Rust**.
 
-Ferrion Software is designed to bridge the gap between:
+Ferrion Software targets the gap between:
 - **Web-bound visual platforms** (e.g., Galaxy), which require hosting or uploading data to external servers, and
-- **Code-only workflow engines** (e.g., Nextflow, Snakemake), which offer speed and reproducibility but create a steep barrier for wet-lab biologists, chemists, and students.
+- **Code-only workflow engines** (e.g., Nextflow, Snakemake), which excel at large-scale cluster computing but present a steep barrier for wet-lab biologists, chemists, and students running targeted local analyses.
 
 ### Core Principles
-- **Local-First & Offline:** All computations run locally on your machine. No biological files are ever uploaded to a remote server.
-- **Deterministic DAG Execution:** Workflows are Directed Acyclic Graphs (DAGs) validated for cycles before execution and executed in topological order.
-- **Validated Scientific Backends:** Core algorithms are delegated to established scientific libraries (`rust-bio`, `RDKit`, `Biopython`, `mendeleev`) rather than hand-rolled approximations.
-- **Visual Design + Headless CLI:** Build and inspect pipelines visually, save them as portable `.frp` JSON files, and run them identically from the terminal (`ferrion execute workflow.frp`).
+- **Local-First & Offline Execution:** All computations run locally. No biological files are uploaded to any server.
+- **Deterministic DAG Execution:** Workflows are Directed Acyclic Graphs (DAGs) validated for cycles before execution and evaluated in deterministic topological order.
+- **Established Scientific Libraries:** Core algorithmic operations are delegated to recognized scientific libraries (`rust-bio`, `RDKit`, `Biopython`, `mendeleev`) rather than hand-rolled approximations.
+- **Visual Design + Headless CLI:** Design and inspect workflows visually, save them as portable `.frp` JSON files, and run them identically from the command line (`ferrion execute workflow.frp`).
 
 ---
 
-## 2. Architecture & Scientific Engines
+## 2. Architecture & Established Scientific Libraries
 
-Ferrion Software combines a compiled Rust core with an embedded Python scientific worker for cheminformatics and protein superposition:
+Ferrion Software pairs a compiled Rust desktop/CLI binary with an embedded Python scientific worker (`rdkit_worker.py`, compiled into the binary via `include_str!`) for cheminformatics and 3D protein superposition:
 
 | Domain | Library / Engine | License | Responsibilities |
 | :--- | :--- | :--- | :--- |
-| **Desktop UI & 3D Renderer** | `eframe` / `egui` (Rust) | MIT / Apache-2.0 | Material Design 3 canvas, dark/light themes, EN/FR/中文 UI, native interactive 3D PDB viewer |
-| **Parallel Execution** | `rayon` (Rust) | MIT / Apache-2.0 | Multi-core parallel k-mer & pairwise sequence alignment |
-| **DNA / Genomics** | `rust-bio` (`bio` v2) | MIT | FASTA/FASTQ parsing, reverse complement, GC content, Smith-Waterman alignment & `AlignmentOperation` (SNPs/Indels) |
-| **Periodic Table** | `mendeleev` (Rust) | MIT | Official IUPAC atomic weights for all 118 elements |
+| **Desktop UI & 3D Renderer** | `eframe` / `egui` 0.31 (Rust) | MIT / Apache-2.0 | Material Design 3 canvas, dark/light themes, EN/FR/中文 UI, native interactive 3D PDB viewer |
+| **Parallel Execution** | `rayon` 1.x (Rust) | MIT / Apache-2.0 | Multi-core parallel k-mer indexing & pairwise sequence alignment |
+| **DNA / Genomics** | `rust-bio` (`bio` 2.x) | MIT | FASTA/FASTQ parsing, reverse complement, GC content, Smith-Waterman local alignment (`Aligner::local`) & `AlignmentOperation` |
+| **Periodic Table** | `mendeleev` 0.8 (Rust) | MIT | Official IUPAC atomic weights for all 118 elements |
 | **Cheminformatics** | **RDKit** (Python worker) | BSD-3-Clause | SMILES sanitization, `LargestFragmentChooser` (salt stripping), `Uncharger`, Wildman-Crippen `MolLogP`, Ertl `TPSA`, Lipinski RO5, `ETKDGv3` + `MMFF94` 3D conformers, V2000 `.sdf` export, 2D `.svg` grid rendering, `rdMolAlign.GetBestRMS` |
-| **Protein 3D Superposition** | **Biopython** (Python worker) | BSD-3-Clause | `Bio.PDB.Superimposer` (optimal Kabsch rotation + translation RMSD for proteins) |
-| **OS Secret Vault** | `keyring` (Rust) | MIT / Apache-2.0 | Encrypted storage for optional Gemini API keys (Windows Credential Manager, macOS Keychain, Linux Secret Service) |
+| **Protein 3D Superposition** | **Biopython** (Python worker) | BSD-3-Clause | `Bio.PDB.Superimposer` (optimal Kabsch rotation + translation RMSD for `.pdb` proteins) |
+| **OS Secret Vault** | `keyring` 3.x (Rust) | MIT / Apache-2.0 | Encrypted storage for optional Gemini API keys (Windows Credential Manager, macOS Keychain, Linux Secret Service) |
 
-### Strict Scientific Backend Policy (RDKit & Biopython)
-- DNA/genomics and basic PDB inspection run **100% natively in Rust** with zero external dependencies.
-- When a pipeline uses a cheminformatics (`ImportSmiles`, `SmilesStandardize`, `LipinskiFilter`, `SmilesTo3D`) or 3D superposition (`Compare3D`) node, Ferrion invokes its embedded RDKit/Biopython worker via local Python 3.
-- If `rdkit` or `biopython` is not yet installed in your Python environment, Ferrion logs a progress message in the Console and **automatically installs them via `pip`** instead of falling back to approximate calculations.
+### 2.1 Python Worker, Environment & Package Management
+
+DNA/genomics nodes and basic 3D `.pdb` inspection run **100% natively in Rust** with zero Python dependency. Python is invoked **only** when executing cheminformatics nodes (`ImportSmiles`, `SmilesStandardize`, `LipinskiFilter`, `SmilesTo3D`) or 3D superposition (`Compare3D`).
+
+- **Interpreter Discovery:** On first invocation per session (cached via `OnceLock`), Ferrion probes the host `PATH` in order:
+  - Windows: `python`, then `py -3`
+  - macOS / Linux: `python3`, then `python`
+- **Dependency Check:** Runs `<python> -c "import rdkit, Bio.PDB"`. If present, Ferrion uses the active Python environment immediately with **zero network access**.
+- **Automatic Installation (First Use Only):** If Python 3 is found but `rdkit` or `biopython` is missing, Ferrion logs a status message in the Console and executes:
+  ```bash
+  <python> -m pip install --quiet rdkit biopython
+  ```
+- **Tested Reference Versions (v0.1.0):** Verified with **Python 3.14.6**, **RDKit 2026.09.3**, and **Biopython 1.89**.
+- **Current Limitations & Version Locking (Transparency Notice):**
+  - In v0.1.0, `pip install` installs into the discovered user/system Python environment **without** an isolated `venv` or pinned version lockfile.
+  - On Linux distributions enforcing **PEP 668** (`externally-managed-environment`, e.g., Debian 12+, Ubuntu 24.04+), or on air-gapped/firewalled lab machines, automatic `pip install` may fail cleanly with an explicit stderr error message. **Recommended workaround for labs/classrooms:** pre-create a dedicated `venv` or `conda` environment with pinned `rdkit` and `biopython` versions and launch Ferrion from that activated environment.
+  - **Strict Failure Policy:** Ferrion never silently falls back to approximate hand-rolled formulas if RDKit or Biopython is unavailable; the node fails explicitly and reports the exact Python/pip diagnostic.
+  - *v0.1.1 Roadmap:* Managed isolated `.ferrion_venv` with pinned `rdkit==...` and `biopython==...` versions.
 
 ---
 
 ## 3. Installation & Prerequisites
 
-### Windows (x86_64)
-1. Download `FerrionSoftware-Setup-0.1.0.exe` from the website.
-2. Run the installer (registers `.frp` file association and bundles `sample_data/` and `pipelines/templates/`).
-3. Launch **Ferrion Software** from the Start Menu or Desktop shortcut.
-
-### macOS (Apple Silicon arm64)
-1. Download and unzip `FerrionSoftware-0.1.0-macos-arm64.zip`.
-2. Drag `FerrionSoftware.app` to `/Applications` (or run from the extracted folder).
-3. *First launch (unsigned binary):* Right-click → **Open** (or allow in *System Settings → Privacy & Security*).
-
-### Linux (x86_64)
-1. Download and extract `FerrionSoftware-0.1.0-linux-x86_64.tar.gz`.
-2. Run `./ferrion` from the extracted directory (includes a `.desktop` launcher entry).
-
-### Optional Prerequisite (Cheminformatics & Protein RMSD)
-- **Python 3.9+** on `PATH` (only required for RDKit / Biopython nodes; packages auto-install on first use).
+- **Windows (x86_64):** Run `FerrionSoftware-Setup-0.1.0.exe` (registers `.frp` association and installs `sample_data/` + `pipelines/templates/`).
+- **macOS (Apple Silicon arm64):** Unzip `FerrionSoftware-0.1.0-macos-arm64.zip` and move `FerrionSoftware.app` to `/Applications`. *(Unsigned v0.1.0 binary: right-click → Open on first launch.)*
+- **Linux (x86_64):** Extract `FerrionSoftware-0.1.0-linux-x86_64.tar.gz` and run `./ferrion`.
+- **Optional Prerequisite:** Python 3.9+ on `PATH` (only needed for RDKit / Biopython nodes).
 
 ---
 
 ## 4. User Interface Guide
 
-Ferrion Software is organized into four main areas:
-
-1. **Top App Bar:**
-   - **Run Pipeline:** Validates the DAG, syncs the current `.frp` file, and executes the workflow asynchronously without freezing the UI.
-   - **Open `.frp` / Save `.frp`:** Load (`.frp`, legacy `.bfp`, `.json`) or save workflows with automatic `${FRP_DIR}` path relativization.
-   - **Demo / New / Reset View:** Load the built-in DNA demo, start a blank canvas, or recenter the viewport.
-   - **Console Toggle, Language (`EN` / `FR` / `中文`), and Theme (`Dark` / `Light`).**
-
-2. **Left Node Palette (Resizable `230–340px`):**
-   - Grouped into **Input**, **Operators** (tabbed into **DNA**, **Chemistry**, and **Advanced**), and **Output**.
-   - **Drag and drop** any card onto the canvas, or **click** it to append a node.
-
-3. **Interactive Node Canvas & Sub-Pipeline Tab Bar:**
-   - **Connect nodes:** Drag from a right output port (`●`) to a left input port (`●`). Right-click any connector curve to delete it.
-   - **Navigation & Editing:** Drag background to pan, scroll wheel to zoom, right-click drag for **box multi-select**, drag selected groups together, `Ctrl+C / X / V` to copy/cut/paste, `Ctrl+Z / Y` for full undo/redo, `Delete` to remove selected nodes.
-   - **Apache Hop-Style Sub-Pipeline Tabs:** Double-click any **Sub-Pipeline (Function)** node to open it in a dedicated tab (`↳ SubPipeline ×`) next to the main pipeline tab. Edit its internal DAG using the full canvas, palette, and inspector.
-   - **Live Status Badges:** Each node displays live `IN` / `OUT` counts and execution status (`Ready`, `OK`, or `Error`).
-
-4. **Right Panel (`Inspector` & `Gemini AI` Tabs):**
-   - **Inspector:** Configure the selected node's parameters, inspect upstream/downstream summaries, or interact with the embedded **3D PDB Viewer**.
-   - **Gemini AI:** Optional natural-language pipeline builder (see Section 10).
-
-5. **Bottom Execution Console:**
-   - Real-time timestamped execution logs, error diagnostics, RDKit/Biopython setup status, and current `Ferrion Software v0.1.0 · frp schema v1` indicator.
+1. **Top App Bar:** `Run Pipeline` (async execution with automatic `.frp` sync), `Open .frp` (accepts `.frp`, legacy `.bfp`, `.json`), `Save .frp`, `Demo`, `New`, `Reset View`, Console toggle, Language (`EN` / `FR` / `中文`), and Theme (`Dark` / `Light`).
+2. **Left Node Palette (Resizable `230–340px`):** Categorized into **Input**, **Operators** (`DNA`, `Chemistry`, `Advanced`), and **Output**. Drag onto the canvas or click to add.
+3. **Interactive Canvas & Sub-Pipeline Tab Bar:**
+   - Drag right output port (`●`) → left input port (`●`) to connect; right-click connector to delete.
+   - Pan, scroll-zoom, right-click box multi-select, group move, `Ctrl+C / X / V`, `Ctrl+Z / Y`, `Delete`.
+   - **Apache Hop-Style Sub-Pipeline Tabs:** Double-click any `Sub-Pipeline (Function)` node to open and edit its internal DAG in a dedicated closable tab (`↳ SubPipeline ×`) alongside the main pipeline tab.
+4. **Right Panel (`Inspector` & `Gemini AI`):** Node parameters, upstream/downstream data summaries, embedded 3D PDB viewer, and optional Gemini AI copilot.
+5. **Bottom Execution Console:** Live execution logs, error messages, and `Ferrion Software v0.1.0 · frp schema v1` status bar.
 
 ---
 
@@ -124,152 +114,200 @@ Ferrion Software is organized into four main areas:
 
 | Node | Tag | Purpose & Key Parameters |
 | :--- | :--- | :--- |
-| **Import (File)** | `IMPORT` | Loads DNA/RNA sequences from `.fasta`, `.fa`, `.fastq`, `.fq`, `.gz` (gzipped), or `.csv` (configurable ID/sequence columns). Automatically detects non-DNA CSV files (such as SMILES tables) and warns the user to use `Import SMILES`. |
-| **Manual Input (DNA)** | `TEXT` | Paste raw DNA/RNA or multi-FASTA text directly into the Inspector without creating a file. |
-| **Synthetic Generator** | `SIMUL` | Generates reproducible benchmark FASTQ reads with configurable read count, length, GC%, sequencing noise/error rate, and random seed. |
-| **Import 3D (.pdb)** | `PDB IN` | Loads an experimental or predicted 3D molecular/protein structure from a `.pdb` file into the pipeline stream. |
-| **Import SMILES** | `SMILES` | Reads small molecules from `.csv` (auto-detecting `smiles` / `name` columns) or `.smi` files for RDKit cheminformatics workflows. |
+| **Import (File)** | `IMPORT` | Loads `.fasta`, `.fa`, `.fastq`, `.fq`, `.gz`, or `.csv` (configurable ID/sequence columns). Detects non-DNA CSV files (e.g., SMILES tables) and warns the user to use `Import SMILES`. |
+| **Manual Input (DNA)** | `TEXT` | Direct DNA/RNA or multi-FASTA text input. |
+| **Synthetic Generator** | `SIMUL` | Generates seeded benchmark FASTQ reads (read count, length, GC%, error rate, RNG seed). |
+| **Import 3D (.pdb)** | `PDB IN` | Loads an experimental or predicted 3D `.pdb` structure. |
+| **Import SMILES** | `SMILES` | Reads small molecules from `.csv` or `.smi` files for RDKit workflows. |
 
-### 5.2 DNA / Genomics Operators (7)
+### 5.2 DNA / Genomics Operators (7) & Variant Calling Methodology
 
-| Node | Tag | Engine | Purpose & Key Parameters |
+| Node | Tag | Library | Purpose & Key Parameters |
 | :--- | :--- | :--- | :--- |
-| **Quality Control (QC)** | `QC` | `rust-bio` | Computes sequence count, min/mean/max length, N50, GC%, and Phred quality metrics (mean Q, Q20%, Q30%) with configurable warning thresholds. |
-| **Trimming / Filtering** | `TRIM` | Native Rust | Performs 3' low-quality base trimming (`trim_3prime_q`), min/max length filtering, mean Phred quality threshold, and maximum ambiguous `N%` filtering — with per-read traceability in PDF reports. |
-| **Deduplicate (PCR)** | `DEDUP` | `rust-bio` | Removes exact or prefix-based PCR duplicates, optionally collapsing reverse-complement (`revcomp`) duplicates. |
-| **Alignment / Search** | `ALIGN` | `rust-bio` + `rayon` | Multi-core k-mer pre-filtering + Smith-Waterman local pairwise alignment against a reference `.fasta` file. Configurable k-mer size, min identity %, match/mismatch/gap scores. Reports `Aln/Qry`, `Q.Pos`, and `R.Coords`. |
-| **Variant Calling (.vcf)** | `VCF` | `rust-bio` | Extracts SNPs and Indels directly from `rust-bio` `AlignmentOperation` cigars against reference sequences. Filters by minimum depth (`DP`), allele frequency (`AF`), and alternate read count. |
-| **Translate / ORF** | `ORF` | `rust-bio` | Scans 3 or 6 reading frames (`search_both_strands`) for Open Reading Frames (`ATG` → stop codon) above a minimum amino-acid length (`min_aa_length`), optionally outputting translated protein sequences. |
-| **Motif / Restriction / PCR** | `MOTIF` | Native Rust | Searches IUPAC nucleotide motifs or restriction sites (e.g., `EcoRI` `GAATTC`, `BamHI`, `HindIII`, `NotI`), estimates melting temperature ($T_m$), and optionally performs in-silico restriction digestion. |
+| **Quality Control (QC)** | `QC` | `rust-bio` | Sequence count, min/mean/max length, N50, GC%, Phred mean Q, Q20%, Q30%. |
+| **Trimming / Filtering** | `TRIM` | Native Rust | 3' low-quality base trimming (`trim_3prime_q`), min/max length, min mean Phred Q, max `N%`, with per-read traceability in PDF reports. |
+| **Deduplicate (PCR)** | `DEDUP` | `rust-bio` | Exact or prefix-based PCR deduplication with optional `revcomp` collapsing. |
+| **Alignment / Search** | `ALIGN` | `rust-bio` + `rayon` | K-mer diagonal voting (top-2 candidate reference windows, ±32 bp padding) followed by `rust-bio` `Aligner::local` Smith-Waterman alignment (linear gap model: `gap_open = 0`, `gap_extend = gap_penalty`). Reports identity %, score, `Aln/Qry`, `Q.Pos`, and `R.Coords`. |
+| **Variant Calling (.vcf)** | `VCF` | `rust-bio` | Extracts candidate SNPs and Indels from upstream alignment operations (see detailed methodology & limitations below). |
+| **Translate / ORF** | `ORF` | `rust-bio` | 3- or 6-frame ORF scanning (`ATG` → stop) above `min_aa_length`, optional protein sequence output. |
+| **Motif / Restriction / PCR** | `MOTIF` | Native Rust | IUPAC motif & restriction site search (`EcoRI`, `BamHI`, `HindIII`, `NotI`), $T_m$ estimation, optional in-silico digest. |
+
+#### Detailed Variant Calling Methodology & Limitations (Transparency Notice)
+Ferrion's **Variant Calling** node is an **exploratory and educational pileup caller**, **not** a clinical or production-grade variant caller:
+- **Extraction:** For every aligned read passing the upstream `Alignment` identity threshold, Ferrion walks the `rust-bio` `AlignmentOperation` trace:
+  - `AlignmentOperation::Subst` → recorded as a single-nucleotide substitution (`REF → ALT`) at 1-based reference coordinate `POS`.
+  - `AlignmentOperation::Ins` / `AlignmentOperation::Del` → recorded as insertion/deletion events anchored at the preceding reference coordinate.
+- **Depth (`DP`) & Allele Frequency (`AF`):**
+  - `DP` is counted as the number of aligned reads covering a given reference coordinate (`POS`).
+  - `ALT_COUNT` is the number of reads supporting a specific alternate allele at `POS`.
+  - `AF = ALT_COUNT / DP`.
+  - A candidate variant is emitted to VCF v4.2 if and only if `DP >= min_depth`, `ALT_COUNT >= min_alt_count`, and `AF >= min_allele_freq`.
+- **Known Scientific Limitations (vs. GATK HaplotypeCaller / FreeBayes / `bcftools`):**
+  - **No base-quality likelihood model:** Phred base qualities at individual variant positions are not used to compute genotype likelihoods (`PL`/`GQ`).
+  - **No local haplotype re-assembly or left-alignment normalization:** Complex or adjacent indels in homopolymers/repeats are not re-aligned or left-normalized (unlike `bcftools norm` or GATK).
+  - **No strand-bias, mapping-quality (`MAPQ`), or somatic/germline diploid genotyping model.**
+  - **Intended scope:** Targeted amplicons, plasmid/construct verification, teaching, and rapid exploratory screening — **never** clinical diagnostics or whole-genome cohort calling.
 
 ### 5.3 Chemistry & 3D Structural Operators (7)
 
-| Node | Tag | Engine | Purpose & Key Parameters |
+| Node | Tag | Library | Purpose & Key Parameters |
 | :--- | :--- | :--- | :--- |
-| **SMILES Standardization** | `STD` | **RDKit** | Sanitizes SMILES strings, strips counter-ions/salts (`LargestFragmentChooser`), neutralizes formal charges (`Uncharger`), and drops invalid valences. |
-| **Descriptors & Lipinski RO5** | `RO5` | **RDKit** | Computes official `MolWt`, Wildman-Crippen `MolLogP`, Ertl `TPSA`, `HBD`, `HBA`, `RotatableBonds`, and molecular formula. Filters molecules by Lipinski Rule of 5 thresholds and `max_violations`. |
-| **3D Generation (SMILES)** | `3D GEN` | **RDKit** | Generates 3D atomic coordinates using `ETKDGv3` distance geometry followed by `MMFF94` force-field energy minimization (`relaxation_steps`) and prepares a 3D preview conformer. |
-| **Molecular Analysis** | `MOL` | `mendeleev` | Computes Hill molecular formula, IUPAC molar mass (g/mol), atom/residue/chain counts, elemental composition, and covalent bond-length statistics (Å) on 3D structures. |
-| **3D Filter / Cleaning** | `MOL FLT` | Native Rust | Cleans `.pdb` structures by removing hydrogens, stripping crystallographic waters (`HOH`), filtering by chain ID, or filtering by minimum B-factor / pLDDT score. |
-| **Contacts & H-Bonds** | `H-BOND` | Native Rust | Computes 3D inter-atomic spatial contacts and putative hydrogen bonds within a configurable distance cutoff (default `≤ 3.5 Å`), with an optional inter-chain-only mode. |
-| **3D Comparison (RMSD)** | `RMSD` | **RDKit / Biopython** | Computes optimal 3D superposition RMSD (with rotation + translation): uses **Biopython `Bio.PDB.Superimposer`** (Kabsch alignment, Cα or all-atom) for proteins (`.pdb`) and **RDKit `rdMolAlign.GetBestRMS`** for small molecules. |
+| **SMILES Standardization** | `STD` | **RDKit** | Sanitization, salt/counter-ion stripping (`LargestFragmentChooser`), charge neutralization (`Uncharger`), valence verification. |
+| **Descriptors & Lipinski RO5** | `RO5` | **RDKit** | Official `MolWt`, Wildman-Crippen `MolLogP`, Ertl `TPSA`, `HBD`, `HBA`, `RotatableBonds`, formula, and Lipinski RO5 filtering. |
+| **3D Generation (SMILES)** | `3D GEN` | **RDKit** | `ETKDGv3` 3D conformer generation + `MMFF94` force-field optimization (`relaxation_steps`). |
+| **Molecular Analysis** | `MOL` | `mendeleev` | Hill formula, IUPAC molar mass (g/mol), atom/residue/chain counts, covalent bond lengths (Å). |
+| **3D Filter / Cleaning** | `MOL FLT` | Native Rust | Remove hydrogens, strip water (`HOH`), filter by chain ID or minimum B-factor / pLDDT. |
+| **Contacts & H-Bonds** | `H-BOND` | Native Rust | Inter-atomic contacts and putative H-bonds within distance cutoff (default `≤ 3.5 Å`), optional inter-chain filter. |
+| **3D Comparison (RMSD)** | `RMSD` | **RDKit / Biopython** | Optimal 3D superposition RMSD: **Biopython `Bio.PDB.Superimposer`** (Kabsch alignment, Cα or all-atom) for `.pdb` proteins; **RDKit `rdMolAlign.GetBestRMS`** for small molecules. |
 
-### 5.4 Advanced Operators (2)
+### 5.4 Advanced Operators (2) & External Tool Risk Model
 
 | Node | Tag | Purpose & Key Parameters |
 | :--- | :--- | :--- |
-| **Sub-Pipeline (Function)** | `SUB` | Encapsulates an entire reusable sub-workflow inside a single node (supports nesting up to depth 8). Double-click to open and edit in an Apache Hop-style tab. |
-| **External Tool / Script** | `EXEC` | Executes any local CLI tool or script (`python`, `samtools`, custom binary) using `{input}` and `{output}` placeholders and an optional working directory. |
+| **Sub-Pipeline (Function)** | `SUB` | Reusable nested workflow node (max nesting depth: 8), editable in Apache Hop-style tabs. |
+| **External Tool / Script** | `EXEC` | Executes a local binary or script (`program`, `args_template`, `working_dir`) substituting `{input}` and `{output}` with temporary files (`ferrion_ext_<ns>` in OS temp dir, automatically deleted after completion). |
+
+#### Security Considerations for `External Tool / Script`
+- **No Shell Interpolation:** Ferrion spawns the executable directly via Rust's `std::process::Command::new(program).args(...)` (not via `sh -c` or `cmd /C`), preventing implicit shell metacharacter injection in arguments.
+- **Full User Privileges:** The spawned process inherits the **current OS user's permissions** and environment variables without container/sandbox isolation.
+- **Untrusted `.frp` Warning:** Opening and running an `.frp` file from an untrusted third party that contains an `ExternalTool` node can execute arbitrary commands on your machine. **Always inspect `ExternalTool` nodes before executing unfamiliar `.frp` files.**
+- *v0.1.1 Roadmap:* Mandatory interactive confirmation modal displaying the exact command and arguments before executing any `ExternalTool` node loaded from disk.
 
 ### 5.5 Output & Visualization Nodes (2)
 
-| Node | Tag | Purpose & Key Parameters |
-| :--- | :--- | :--- |
-| **Export (Output)** | `EXPORT` | Writes pipeline outputs to disk inside a timestamped run folder in 7 supported formats: `.pdf`, `.vcf`, `.sdf`, `.svg`, `.pdb`, `.fasta`, `.csv`. |
-| **3D Structure (.pdb)** | `3D PDB` | Interactive native 3D viewer embedded in the Inspector. Supports **Backbone (Cα)**, **Ball & Stick**, and **Spacefill (CPK)** modes; **Rainbow (N→C)**, **Element (CPK)**, **Chain**, and **B-Factor / pLDDT** color palettes; hover atom inspection; and automatic **DNA → 3D B-DNA double helix** generation. |
+- **Export (`EXPORT`):** Writes `.pdf`, `.vcf`, `.sdf`, `.svg`, `.pdb`, `.fasta`, or `.csv` into a timestamped run folder.
+- **3D Structure (`3D PDB`):** Native interactive 3D viewer supporting **Backbone (Cα)**, **Ball & Stick**, **Spacefill (CPK)**; **Rainbow**, **Element (CPK)**, **Chain**, **B-Factor/pLDDT**; hover atom inspection; and DNA → 3D B-DNA double-helix generation.
 
 ---
 
 ## 6. Export Formats & Timestamped Runs
 
-Every execution creates a dedicated, collision-free output folder named:
-```text
-<output_dir>/<Pipeline_Name>[_<Sample_ID>]_<YYYY-MM-DD_HH-MM-SS>/
-```
-Accented characters are automatically transliterated to ASCII for cross-platform filesystem safety.
-
-| Format | Extension | Contents |
-| :--- | :--- | :--- |
-| **Lab Audit Report** | `.pdf` | Native embedded-font PDF report containing workflow audit steps, QC summary & vector charts, trimming traceability, alignment table, variant summary, and optional glossary |
-| **Variant Call Format** | `.vcf` | Standard VCF v4.2 file with contig headers, `DP`/`AF` info fields, and SNP/Indel calls |
-| **3D Chemical Structure** | `.sdf` | Standard V2000 SDF generated by RDKit (`Chem.MolToMolBlock`) with 3D coordinates and `<MW>`, `<LOGP>`, `<TPSA>`, `<HBD>`, `<HBA>`, `<LIPINSKI_VIOLATIONS>` property blocks |
-| **2D Chemical Grid** | `.svg` | Publication-grade 2D vector depiction grid generated by RDKit (`AllChem.Compute2DCoords` + `Draw.MolsToGridImage`) |
-| **3D Biomolecule** | `.pdb` | Cleaned `.pdb` structure or auto-generated 3D B-DNA double helix |
-| **Sequences** | `.fasta` | Filtered/processed DNA or translated protein sequences |
-| **Tabular Data** | `.csv` | Alignment hits, sequence summaries, or molecular descriptor tables |
+Every run writes into a timestamped directory (`<Pipeline_Name>[_<Sample_ID>]_<YYYY-MM-DD_HH-MM-SS>/`, ASCII-transliterated) supporting `.pdf` (embedded-font audit reports + vector charts), `.vcf` (v4.2), `.sdf` (RDKit V2000 + property tags), `.svg` (RDKit 2D vector grid), `.pdb`, `.fasta`, and `.csv`.
 
 ---
 
 ## 7. The `.frp` Workflow Format & Portable Paths (`${FRP_DIR}`)
 
-Workflows are saved as human-readable, Git-friendly JSON files with the `.frp` extension (legacy `.bfp` files remain supported on open).
-
-### Schema Versioning
-Every `.frp` file includes:
-- `"schema_version": 1` — checked on load (including nested sub-pipelines). If a file was created by a newer schema version, Ferrion displays a clear upgrade notice instead of silently failing.
-- `"ferrion_version": "0.1.0"` — records the exact version of Ferrion Software that saved the workflow.
-
-### Automatic Portable Paths (`${FRP_DIR}`)
-When saving a `.frp` file, Ferrion automatically normalizes all Windows backslashes (`\`) to universal forward slashes (`/`) and converts paths located within the `.frp` directory (or up to 2 parent folders) into portable `${FRP_DIR}` paths:
-```json
-{
-  "schema_version": 1,
-  "name": "NGS Quality & Alignment",
-  "nodes": [
-    {
-      "id": 1,
-      "kind": "Import",
-      "params": {
-        "type": "Import",
-        "file_path": "${FRP_DIR}/../sample_data/sample_reads.fastq"
-      }
-    }
-  ],
-  "ferrion_version": "0.1.0"
-}
-```
-At execution time (both GUI and CLI), `${FRP_DIR}` is transparently resolved to the actual folder containing the `.frp` file on Windows, macOS, or Linux — making workflows immediately shareable across operating systems.
+`.frp` files are versioned JSON (`"schema_version": 1`, `"ferrion_version": "0.1.0"`). On save, Ferrion normalizes `\` → `/` and converts paths within the `.frp` directory (or up to 2 parent levels) to `${FRP_DIR}/...`, resolving them transparently at runtime in both GUI and CLI. Legacy `.bfp` files remain readable.
 
 ---
 
 ## 8. Headless CLI Automation
 
-The same `ferrion` binary supports headless execution for servers, scripts, and CI pipelines:
-
 ```bash
-# Launch the desktop GUI
-ferrion
-
-# Open a specific .frp workflow directly in the GUI
-ferrion pipelines/templates/01_ngs_quick_qc_report.frp
-
-# Execute a .frp workflow headlessly (alias: `ferrion run`)
-ferrion execute pipelines/templates/05_enterprise_multiomics_master_HARD.frp
-
-# Print version or CLI help
-ferrion --version
-ferrion --help
+ferrion                                 # Launch desktop GUI
+ferrion workflow.frp                    # Open .frp in GUI
+ferrion execute workflow.frp            # Run headlessly (alias: `ferrion run`)
+ferrion --version / --help              # Version & usage
 ```
-
-- **Exit code `0`**: Pipeline completed with zero node errors.
-- **Exit code `1`**: Invalid file, cycle detected, or one or more nodes failed.
-- **Exit code `2`**: Missing CLI arguments.
+Exit codes: `0` (success), `1` (execution/validation error), `2` (invalid CLI usage).
 
 ---
 
 ## 9. Bundled Workflow Templates
 
-Five runnable `.frp` templates are included in `pipelines/templates/` with every installation:
-
-1. **`01_ngs_quick_qc_report.frp`** — Beginner: FASTQ Import → QC → Trimming → Export PDF Report.
-2. **`02_pathogen_variant_calling_vcf.frp`** — Genomics: FASTQ → QC → Strict Trim → PCR Deduplication → Rust-Bio Alignment → Variant Calling → Export `.vcf` + `.pdf` + `.csv`.
-3. **`03_cloning_orf_restriction_3d.frp`** — Molecular Biology: FASTA → 6-Frame ORF Translation + EcoRI Restriction Motif Search → 3D B-DNA Viewer & Export `.pdb` / `.fasta`.
-4. **`04_drug_discovery_rdkit_lipinski.frp`** — Cheminformatics: 30-molecule SMILES CSV → RDKit Standardization → Lipinski RO5 Filter → ETKDGv3/MMFF94 3D Conformers → Export `.sdf` + 2D `.svg` grid.
-5. **`05_enterprise_multiomics_master_HARD.frp`** — Advanced Showcase (25 nodes, 3 nested Sub-Pipelines): Runs three parallel tracks simultaneously — Genomics (Rust-Bio), Drug Discovery (RDKit), and 3D Structural Biology (Biopython Kabsch RMSD + H-bond contacts).
+1. `01_ngs_quick_qc_report.frp` — FASTQ → QC → Trim → PDF Report.
+2. `02_pathogen_variant_calling_vcf.frp` — FASTQ → QC → Trim → Dedup → Alignment → Variant Calling → VCF + PDF + CSV.
+3. `03_cloning_orf_restriction_3d.frp` — FASTA → 6-Frame ORF + EcoRI Digest → 3D B-DNA & Export.
+4. `04_drug_discovery_rdkit_lipinski.frp` — 30-molecule SMILES → RDKit Standardize → Lipinski RO5 → ETKDGv3/MMFF94 3D → SDF + 2D SVG.
+5. `05_enterprise_multiomics_master_HARD.frp` — 25 nodes, 3 nested Sub-Pipelines, 3 parallel tracks (Rust-Bio + RDKit + Biopython).
 
 ---
 
 ## 10. Optional Gemini AI Copilot
 
-Ferrion Software includes an optional **Gemini AI** tab in the right panel:
-- **BYOK (Bring Your Own Key):** Provide your own Google Gemini API key. It is stored encrypted in your OS Credential Store (`keyring`) — never in plaintext config files.
-- **Strict Data Privacy:** Only the JSON node-graph schema and your text prompt are sent to the Gemini API. Your biological files (`.fastq`, `.fasta`, `.pdb`, `.csv`, `.sdf`) **never leave your computer**.
-- **Deterministic Output:** Gemini does not execute arbitrary shell commands; it outputs a validated `.frp` node graph directly onto your canvas, fully tracked in `Ctrl+Z` undo history.
+Optional BYOK tab in the right panel: stores your Gemini API key in the OS encrypted keyring (`keyring`), sends **only** the JSON graph schema + prompt (never biological data files), outputs a validated `.frp` DAG (never executable shell code), and supports full `Ctrl+Z` undo.
 
 ---
 
 ## 11. Privacy, Security & Licensing
 
-- **Zero Telemetry:** Ferrion Software collects **no** usage analytics, telemetry, or crash reports.
-- **Proprietary Freeware License (EULA):** Copyright © 2026 Noah Pochon, operating as Ferrion Software. Free for **Research and Educational Use Only**. Commercial, clinical, or diagnostic use is prohibited without a separate commercial license. See `LICENSE` / `EULA.txt`.
-- **Third-Party Open-Source Licenses:** Full attributions and license notices for `rust-bio`, `RDKit`, `Biopython`, `mendeleev`, `egui`, `eframe`, `rayon`, and other dependencies are provided in `THIRD_PARTY_LICENSES.md`.
+- **Zero Telemetry:** No analytics, telemetry, or crash reports are collected by the desktop application.
+- **License:** Proprietary Freeware — Research & Educational Use Only (`LICENSE` / `EULA.txt`).
+- **Third-Party Notices:** Full open-source license attributions in `THIRD_PARTY_LICENSES.md`.
+
+---
+
+## Appendix A — Scientific Validation Report & Benchmarks
+
+The table below reports **measured results from Ferrion Software's automated unit & integration test suite (`cargo test`, 15/15 passing, 0 warnings)** alongside explicit gaps where independent external benchmarking is still pending.
+
+### A.1 Per-Node Verification Matrix
+
+| Node / Operation | Algorithm | Library / Implementation | Key Test Parameters | Test Dataset | Expected Reference Result | Measured Ferrion Result | Validation Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Import & QC** | FASTA/FASTQ/`.gz` Phred & N50 | `rust-bio` (`bio::io`) | Auto format, gzip | `sample_reads.fastq`, `test_reads.fastq.gz` | Exact read count, Phred Q20/Q30, GC% | Exact match (`test_gzip_fastq_import`, `test_demo_pipeline_end_to_end`) | **Tested (Internal)** |
+| **Trimming & Dedup** | 3' Phred trim + exact/revcomp dedup | Native Rust + `rust-bio::revcomp` | `min_len`, `min_q`, `revcomp=true` | Synthetic + `S24_R1_001.fastq` | Exact filtered read counts & revcomp collapse | Exact match (`test_orf_motif_and_deduplicate_operators`) | **Tested (Internal)** |
+| **Pairwise Alignment** | K-mer seed + Smith-Waterman local | `rust-bio::alignment::pairwise::Aligner` | `k=11`, `+2/-1/-2`, `min_id=80%` | `sample_reads.fastq` vs `reference_genes.fasta` | High-identity mapping to expected target genes | Exact expected alignments (`test_demo_pipeline_end_to_end`, `test_panel_respiratoire_s24_bfp`) | **Tested (Internal)** |
+| **Variant Calling** | Alignment-op SNP/Indel pileup | `rust-bio::AlignmentOperation` | `DP≥1`, `AF≥0.2`, `alt≥1` | Synthetic mutated reads vs reference | Known synthetic SNP & Indel emitted in VCF v4.2 | Exact POS/REF/ALT emitted (`test_variant_calling_and_vcf_export`) | **Tested (Internal); Not externally benchmarked (e.g., GIAB/NA12878)** |
+| **ORF & Motifs** | 6-frame translation & IUPAC search | `rust-bio` + Native Rust | `min_aa=20`, `EcoRI` (`GAATTC`) | Synthetic coding & restriction sequences | Expected ORF AA length & cut fragments | Exact match (`test_orf_motif_and_deduplicate_operators`) | **Tested (Internal)** |
+| **SMILES Std & Lipinski** | Salt strip, Uncharger, Crippen LogP, Ertl TPSA | **RDKit 2026.09.3** | `RO5` (`MW≤500, HBD≤5, HBA≤10, LogP≤5`) | 30 known drugs (`molecules_smiles.csv`) | Aspirin `LogP≈1.31`, Caffeine `LogP≈-1.03 / TPSA≈61.82`, Ibuprofen `LogP≈3.07`, Diclofenac `LogP≈4.36` | Exact RDKit values; 30/30 valid V2000 `.sdf` + 2D `.svg` (`test_smiles_30_molecules_lipinski_3d_sdf_svg`) | **Tested (Internal vs. RDKit Reference)** |
+| **3D Conformer Gen** | `ETKDGv3` + `MMFF94` | **RDKit 2026.09.3** | `relaxation_steps=100` | 30 drugs (`molecules_smiles.csv`) | Non-planar valid 3D coordinates in V2000 `.sdf` | 30/30 conformers generated & exported | **Tested (Internal)** |
+| **Molecular Formula / Mass** | IUPAC elemental weight summation | `mendeleev 0.8` | Standard IUPAC weights | `diazote_n2.pdb` ($\text{N}_2$), `water_h2o.pdb` ($\text{H}_2\text{O}$) | $\text{N}_2$: `28.014 g/mol`, bond `≈1.10 Å` | Exact match (`test_diazote_n2_chemistry_pipeline`) | **Tested (Internal)** |
+| **Protein 3D RMSD** | Optimal Kabsch superposition | **Biopython 1.89** (`Bio.PDB.Superimposer`) | `ca_only=true` | `demo_protein.pdb` vs 90°-rotated + translated copy | Rigid-body transform RMSD = `0.000 Å` | `RMSD < 0.001 Å` (`test_contacts_rmsd_and_external_tool`) | **Tested (Internal)** |
+| **Small-Mol 3D RMSD** | Symmetry-aware optimal RMSD | **RDKit 2026.09.3** (`rdMolAlign.GetBestRMS`) | Heavy atoms | Paired 3D conformers | Optimal symmetry-aware RMSD | Implemented & verified via worker | **Tested (Internal)** |
+| **Portable `.frp` & Schema** | `${FRP_DIR}` relativization + `schema_version` | Native Rust | `schema_version=1`, future `v99` rejection | `pipelines/portable_test.frp` | Universal `/` paths, clean execution, future version error | Exact match (`test_portable_frp_dir_paths`, `test_schema_version_validation`) | **Tested (Internal)** |
+
+### A.2 Measured Execution Performance (Reference Machine: Windows 11 x86_64)
+- **Full 15-test automated suite (debug build, including 30-molecule RDKit ETKDGv3/MMFF94 3D generation + SVG + SDF + Biopython RMSD + Rust-Bio alignment):** `~10.3 seconds` total.
+- **25-node Multi-Omics Master template (`05_enterprise_multiomics_master_HARD.frp`, release binary):** `< 5 seconds` end-to-end (after RDKit/Biopython are installed).
+- **Planned External Benchmarks (v0.1.1+):** Quantitative concordance comparison against `bcftools` / `minimap2` on public amplicon datasets and `PyMOL align` on RCSB PDB homolog pairs (e.g., `1UBQ` vs `1CRN` / NMR ensembles).
+
+---
+
+## Appendix B — Security Whitepaper
+
+### B.1 Network Communications Matrix
+
+| Feature | Destination | When Triggered | Data Transmitted |
+| :--- | :--- | :--- | :--- |
+| **Core App (DNA, PDB, 3D Viewer, Exports)** | *None* | Never | **0 bytes** (100% offline) |
+| **Auto-install RDKit / Biopython** | `pypi.org` / `files.pythonhosted.org` (via `pip`) | First use of a chemistry/RMSD node *only if* `rdkit`/`biopython` are not installed | Standard `pip` package download request |
+| **Optional Gemini AI Copilot** | `generativelanguage.googleapis.com` (HTTPS) | Only when the user enters an API key and clicks **Generate** | User prompt + `.frp` JSON graph schema (**never** FASTQ/FASTA/PDB/CSV/SDF file contents) |
+
+### B.2 Credentials, Permissions & Local Storage
+- **API Keys:** Stored exclusively in the OS native secret store (`keyring`: Windows Credential Manager / macOS Keychain / Linux Secret Service) — never written to `.frp` files or plaintext preferences.
+- **Filesystem Access:** Reads only user-selected input files and writes only to user-configured export directories and temporary staging directories (`ferrion_ext_<ns>`) for `ExternalTool`.
+- **Execution Privileges:** Runs as a standard unprivileged user process (no Administrator/root elevation required at runtime).
+
+### B.3 Current Security Limitations (Transparent Disclosure)
+1. **Unsigned Binaries (v0.1.0):** Windows `.exe` and macOS `.app` releases are not yet code-signed with an Authenticode / Apple Developer certificate, which triggers OS SmartScreen/Gatekeeper warnings and occasional static ML heuristic false positives on unsigned Inno Setup archives. Code signing and Apple Notarization are planned for production releases.
+2. **Unsandboxed `ExternalTool` Node:** External commands run with the current user's OS privileges. Never run untrusted `.frp` files without inspecting `ExternalTool` nodes first.
+3. **Closed-Source Binary Distribution:** Independent source audit is not currently possible via a public repository; SHA-256 checksums are published alongside CI-built release archives.
+
+---
+
+## Appendix C — Reproducibility Guide (Multi-User & Classroom)
+
+A portable `.frp` file guarantees **workflow structure and cross-OS path portability**, but true scientific reproducibility also depends on matching **input data**, **parameters**, and **software/library versions**.
+
+### C.1 Sharing a Reproducible Workflow Between Two Users / Labs (Windows ↔ macOS ↔ Linux)
+
+1. **Organize a self-contained project folder:**
+   ```text
+   lab_project/
+   ├── analysis.frp
+   └── data/
+       ├── sample_reads.fastq
+       ├── reference_genes.fasta
+       └── molecules.csv
+   ```
+2. **Save `analysis.frp` inside `lab_project/`:** Ferrion automatically rewrites all input paths inside `analysis.frp` to universal `${FRP_DIR}/data/...` paths (no `C:\Users\...` or backslashes).
+3. **Record environment versions before sharing:**
+   ```bash
+   ferrion --version
+   python -c "import rdkit, Bio; print('RDKit:', rdkit.__version__, 'Biopython:', Bio.__version__)"
+   ```
+4. **Verify input integrity (recommended):** Generate SHA-256 checksums of `data/*` and `analysis.frp`.
+5. **Reproduce on the second machine (GUI or CLI):**
+   - Extract `lab_project/` anywhere on macOS, Linux, or Windows.
+   - Ensure the same Ferrion Software version (and matching `rdkit`/`biopython` versions if chemistry/RMSD nodes are used).
+   - Open `analysis.frp` in Ferrion Software and click **Run Pipeline**, or run headlessly:
+     ```bash
+     ferrion execute lab_project/analysis.frp
+     ```
+   - Compare the generated `.vcf`, `.sdf`, `.csv`, and timestamped `.pdf` audit report (which records every node's exact parameters and execution order).
+
+### C.2 Current Reproducibility Gaps & v0.1.1 Roadmap
+- **Stochastic Conformers:** `ETKDGv3` uses RDKit's deterministic seed inside the worker, but major RDKit version upgrades can slightly shift 3D conformer coordinates or force-field energies.
+- **Planned for v0.1.1 (`run_manifest.json`):** Every timestamped run folder will automatically include a `run_manifest.json` recording OS/arch, Ferrion version, `rust-bio` version, detected Python/RDKit/Biopython versions, exact `.frp` snapshot, and SHA-256 hashes of all input and output files.

@@ -42,6 +42,12 @@
 
 Ferrion Software is positioned as a **complementary desktop tool** — not a replacement for large-scale cluster engines (Nextflow, Snakemake) or institutional web platforms (Galaxy). It serves wet-lab biologists, chemists, students, and educators who need a fast (~5 MB) visual environment with local execution and CLI portability.
 
+### Why Choose Ferrion Software?
+- **Zero Infrastructure Setup:** Runs as a single ~5 MB native binary on Windows, macOS, and Linux — no Docker daemon, web server, or 400 MB JVM required.
+- **Visual Clarity Without Sacrificing Reproducibility:** Inspect live IN/OUT counts at every step, encapsulate logic into tabbed Sub-Pipelines, and audit every run via automatic `run_manifest.json` SHA-256 checksums.
+- **One Tool Across DNA, Chemistry & 3D:** Combine `rust-bio`, `RDKit`, and `Biopython` in a single `.frp` graph instead of stitching together disconnected scripts and viewers.
+- **Classroom & Lab Ready:** Portable `${FRP_DIR}` paths let instructors and teams share self-contained workflow folders across Windows, macOS, and Linux.
+
 ### Core Principles
 - **Local-First Analysis:** Core DNA, PDB, and 3D visualization computations execute locally on the user's machine. Optional features (one-time `.ferrion_venv` package installation from PyPI, optional Gemini AI Copilot) perform explicit outbound HTTPS requests documented in [Appendix B](#appendix-b--security-whitepaper).
 - **Deterministic DAG Scheduling:** Workflows are Directed Acyclic Graphs (DAGs) validated for cycles before execution and scheduled in a deterministic topological order. *(Note: deterministic scheduling guarantees consistent node execution order, but does not by itself guarantee bit-for-bit scientific reproducibility across differing OS or library versions — see [Appendix C](#appendix-c--reproducibility-guide-multi-user--classroom).)*
@@ -79,11 +85,11 @@ DNA/genomics nodes and basic `.pdb` analysis run **100% natively in Rust** witho
 
 #### Python & RDKit Compatibility Matrix
 
-| Component | Supported Range | Verified Reference (v0.1.1) | Notes |
+| Component | Upstream Wheel Compatibility | Verified by Ferrion (v0.1.1) | Notes |
 | :--- | :--- | :--- | :--- |
 | **Ferrion Rust Core (DNA / PDB)** | *No Python required* | Native binary (`ferrion 0.1.1`) | 100% offline |
-| **RDKit `2026.09.3` (PyPI wheels)** | **Python 3.11 – 3.15** | **Python `3.14.6`** + **RDKit `2026.09.3`** | Official RDKit PyPI wheels require Python ≥ 3.11 |
-| **Biopython `1.89`** | **Python 3.10 – 3.15** | **Python `3.14.6`** + **Biopython `1.89`** | Installed alongside RDKit in `.ferrion_venv` |
+| **RDKit `2026.09.3` (PyPI wheels)** | Python 3.11 – 3.15 *(upstream)* | **Python `3.14.6`** + **RDKit `2026.09.3`** | Only Python `3.14.6` has been directly tested in v0.1.1 |
+| **Biopython `1.89`** | Python 3.10 – 3.15 *(upstream)* | **Python `3.14.6`** + **Biopython `1.89`** | Installed alongside RDKit in `.ferrion_venv` |
 
 ---
 
@@ -104,7 +110,7 @@ DNA/genomics nodes and basic `.pdb` analysis run **100% natively in Rust** witho
 4. **Right Panel (`Inspector` & `Gemini AI`):** Node parameters, live upstream/downstream data summaries, embedded 3D PDB viewer, and optional Gemini AI copilot.
 5. **Bottom Execution Console:** Live execution logs, security/manifest confirmations, and `Ferrion Software v0.1.1 · frp schema v1` status bar.
 
-![Ferrion Software v0.1.0 Multi-Omics Visual Pipeline Interface (25 nodes, 3 nested Sub-Pipelines)](screenshots/ferrion_canvas_multiomics.png)
+![Ferrion Software Multi-Omics Visual Pipeline Canvas — 25 node instances across 3 nested Sub-Pipelines (captured on v0.1.0 UI)](screenshots/ferrion_canvas_multiomics.png)
 
 ---
 
@@ -319,7 +325,7 @@ All **23 nodes** are exercised in Ferrion Software v0.1.1's automated test suite
 - **RAM:** 13.9 GB
 - **OS:** Microsoft Windows 11 Pro (`10.0.26300`)
 - **Binary:** `ferrion v0.1.1` release (`opt-level=3`, `lto=true`, `codegen-units=1`), `bio 2.3.0`, `rayon 1.12.0`, Python `3.14.6`, RDKit `2026.09.3`, Biopython `1.89`
-- **Measurement Methodology:** `n = 1` single run per workload (`ferrion.exe execute`); engine time reported internally by Ferrion's DAG runner (`Instant::now`); peak memory measured via Windows `Process.PeakWorkingSet64` on the Rust host process only (excluding child Python worker RSS on RDKit/Biopython workloads). `Warm` indicates `.ferrion_venv` is already initialized; `Cold` includes one-time virtual environment creation and `pip` installation.
+- **Measurement Methodology:** `n = 1` single exploratory run per workload (`ferrion.exe execute`; multi-run median & standard deviation benchmarks are planned for v0.1.2). Engine time is reported internally by Ferrion's DAG runner (`Instant::now`). Peak memory is measured via Windows `Process.PeakWorkingSet64` on the Rust host process only — **child Python worker RSS is excluded** for RDKit/Biopython workloads and will be profiled separately in v0.1.2. `Warm` indicates `.ferrion_venv` is already initialized; `Cold` includes one-time virtual environment creation and `pip` installation.
 
 | Benchmark Workload | Input Dataset Size | Condition | Engine Time | Peak Host RAM |
 | :--- | :--- | :--- | :---: | :---: |

@@ -74,7 +74,7 @@ DNA/genomics nodes and basic `.pdb` analysis run **100% natively in Rust** witho
    ```bash
    <venv_python> -m pip install --quiet rdkit==2026.09.3 biopython==1.89
    ```
-   If the exact pinned wheel is unavailable for a user's Python minor version, Ferrion falls back to the bounded range `rdkit>=2024.3,<2027` and `biopython>=1.83,<2.0`.
+   If the exact pinned wheel is unavailable for a user's Python minor version, Ferrion falls back to the bounded range `rdkit>=2024.3,<2027` and `biopython>=1.83,<2.0`. *(Transparency note: when this fallback is triggered, the exact resolved versions are recorded in `run_manifest.json`, as minor numerical or 3D conformer differences may occur relative to the pinned reference versions.)*
 4. **Strict Failure Policy:** Ferrion never silently falls back to hand-rolled approximations; if Python or packages cannot be initialized (e.g., offline machine without pre-installed environment), the node fails explicitly with the exact `stderr` diagnostic.
 
 #### Python & RDKit Compatibility Matrix
@@ -103,6 +103,8 @@ DNA/genomics nodes and basic `.pdb` analysis run **100% natively in Rust** witho
 3. **Interactive Canvas & Sub-Pipeline Tab Bar:** Drag output port (`●`) → input port (`●`), right-click connector to delete, right-click box multi-select, group move, `Ctrl+C/X/V`, `Ctrl+Z/Y`, `Delete`, and **Apache Hop-style tabs** (`↳ SubPipeline ×`) on double-clicking any `SubPipeline` node.
 4. **Right Panel (`Inspector` & `Gemini AI`):** Node parameters, live upstream/downstream data summaries, embedded 3D PDB viewer, and optional Gemini AI copilot.
 5. **Bottom Execution Console:** Live execution logs, security/manifest confirmations, and `Ferrion Software v0.1.1 · frp schema v1` status bar.
+
+![Ferrion Software v0.1.0 Multi-Omics Visual Pipeline Interface (25 nodes, 3 nested Sub-Pipelines)](screenshots/ferrion_canvas_multiomics.png)
 
 ---
 
@@ -270,7 +272,8 @@ Exit codes: `0` (success), `1` (error or blocked `ExternalTool`), `2` (invalid C
 ## 11. Privacy, Security & Licensing
 
 - **Telemetry Statement:** Ferrion Software contains no analytics SDK, telemetry endpoint, or crash-reporting service in its desktop/CLI binary. Users can independently verify zero unsolicited traffic with an OS firewall or packet capture (`Wireshark` / `Little Snitch`) during offline runs.
-- **License:** Proprietary Freeware — Research & Educational Use Only (`LICENSE` / `EULA.txt`).
+- **Academic & Research License:** Proprietary Freeware — free for academic, educational, and non-commercial research use (`LICENSE` / `EULA.txt`).
+- **Commercial & Institutional Licensing:** Commercial use, code-signed enterprise builds, institutional deployment, and priority support are available under a separate commercial license — contact `ferrionsoftware@gmail.com`.
 - **Third-Party Notices:** Full open-source license attributions in `THIRD_PARTY_LICENSES.md`.
 
 ---
@@ -316,6 +319,7 @@ All **23 nodes** are exercised in Ferrion Software v0.1.1's automated test suite
 - **RAM:** 13.9 GB
 - **OS:** Microsoft Windows 11 Pro (`10.0.26300`)
 - **Binary:** `ferrion v0.1.1` release (`opt-level=3`, `lto=true`, `codegen-units=1`), `bio 2.3.0`, `rayon 1.12.0`, Python `3.14.6`, RDKit `2026.09.3`, Biopython `1.89`
+- **Measurement Methodology:** `n = 1` single run per workload (`ferrion.exe execute`); engine time reported internally by Ferrion's DAG runner (`Instant::now`); peak memory measured via Windows `Process.PeakWorkingSet64` on the Rust host process only (excluding child Python worker RSS on RDKit/Biopython workloads). `Warm` indicates `.ferrion_venv` is already initialized; `Cold` includes one-time virtual environment creation and `pip` installation.
 
 | Benchmark Workload | Input Dataset Size | Condition | Engine Time | Peak Host RAM |
 | :--- | :--- | :--- | :---: | :---: |

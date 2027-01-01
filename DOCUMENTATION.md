@@ -43,7 +43,7 @@
 Ferrion Software is positioned as a **complementary desktop tool** — not a replacement for large-scale cluster engines (Nextflow, Snakemake) or institutional web platforms (Galaxy). It serves wet-lab biologists, chemists, students, and educators who need a fast (~5 MB) visual environment with local execution and CLI portability.
 
 ### Why Choose Ferrion Software?
-- **Zero Infrastructure Setup:** Runs as a single ~5 MB native binary on Windows, macOS, and Linux — no Docker daemon, web server, or 400 MB JVM required.
+- **Zero Infrastructure Setup:** Ships as a ~5 MB Windows Setup installer / native Rust executable (excluding optional Python/RDKit packages) — no Docker daemon, web server, or 400 MB JVM required.
 - **Visual Clarity Without Sacrificing Reproducibility:** Inspect live IN/OUT counts at every step, encapsulate logic into tabbed Sub-Pipelines, and audit every run via automatic `run_manifest.json` SHA-256 checksums.
 - **One Tool Across DNA, Chemistry & 3D:** Combine `rust-bio`, `RDKit`, and `Biopython` in a single `.frp` graph instead of stitching together disconnected scripts and viewers.
 - **Classroom & Lab Ready:** Portable `${FRP_DIR}` paths let instructors and teams share self-contained workflow folders across Windows, macOS, and Linux.
@@ -111,6 +111,8 @@ DNA/genomics nodes and basic `.pdb` analysis run **100% natively in Rust** witho
 5. **Bottom Execution Console:** Live execution logs, security/manifest confirmations, and `Ferrion Software v0.1.1 · frp schema v1` status bar.
 
 ![Ferrion Software Multi-Omics Visual Pipeline Canvas — 25 node instances across 3 nested Sub-Pipelines (captured on v0.1.0 UI)](screenshots/ferrion_canvas_multiomics.png)
+
+![Ferrion Software v0.1.1 Tabbed Sub-Pipeline Editor showing Apache Hop-style tabs (NGS_Preprocess_Fn & RDKit_LeadOpt_Fn)](screenshots/v011_subpipeline_tabs.png)
 
 ---
 
@@ -187,16 +189,24 @@ DNA/genomics nodes and basic `.pdb` analysis run **100% natively in Rust** witho
     - **CLI:** Requires the explicit `--allow-external` flag (`ferrion execute --allow-external workflow.frp`).
   - **Unsandboxed Warning:** Even without shell interpolation, an approved executable runs with the **current OS user's privileges**. Never approve `ExternalTool` commands from untrusted `.frp` files.
 
+![Ferrion Software v0.1.1 Mandatory ExternalTool Security Confirmation Modal displaying exact command and arguments before execution](screenshots/v011_external_tool_modal.jpg)
+
 ### 5.5 Output & Visualization Nodes (2)
 
 - **Export (`EXPORT`):** Writes `.pdf`, `.vcf`, `.sdf`, `.svg`, `.pdb`, `.fasta`, or `.csv` into a timestamped run folder.
 - **3D Structure (`3D PDB`):** Native interactive 3D viewer (Backbone, Ball & Stick, Spacefill CPK; Rainbow, Element, Chain, B-Factor/pLDDT; hover atom inspection; DNA → 3D B-DNA double helix).
+
+![Ferrion Software v0.1.1 Native Rust 3D PDB Viewer Inspector displaying Human Ubiquitin (1UBQ, 660 atoms)](screenshots/v011_viewer3d_inspector.png)
 
 ---
 
 ## 6. Export Formats, Timestamped Runs & `run_manifest.json`
 
 Every execution creates a timestamped run folder (`<Pipeline_Name>[_<Sample_ID>]_<YYYY-MM-DD_HH-MM-SS>/`) and automatically writes **`run_manifest.json`** alongside the exported files (`.pdf`, `.vcf`, `.sdf`, `.svg`, `.pdb`, `.fasta`, `.csv`):
+
+![Ferrion Software v0.1.1 completed 8-node NGS Variant Calling run (92 ms) with live IN/OUT badges and automatic run_manifest.json log](screenshots/v011_execution_manifest.png)
+
+*Illustrative `run_manifest.json` schema example (distinct from the 92 ms run captured above):*
 
 ```json
 {
@@ -286,7 +296,7 @@ Exit codes: `0` (success), `1` (error or blocked `ExternalTool`), `2` (invalid C
 
 ## Appendix A — Scientific Validation Report & Real-Scale Benchmarks
 
-### A.1 Complete 23-Node Automated Test Coverage Matrix (`cargo test`: 19/19 Passing, 0 Warnings)
+### A.1 Node-Type Coverage Matrix (23 Node Types Exercised Across 19 Automated Tests — 0 Warnings)
 
 All **23 nodes** are exercised in Ferrion Software v0.1.1's automated test suite (`22` fully tested in `cargo test`; `1` node — `ProteinViewer3D` — has its data/B-DNA pipeline output verified in `cargo test` and its interactive GPU rendering verified manually in GUI):
 
@@ -327,16 +337,28 @@ All **23 nodes** are exercised in Ferrion Software v0.1.1's automated test suite
 - **Binary:** `ferrion v0.1.1` release (`opt-level=3`, `lto=true`, `codegen-units=1`), `bio 2.3.0`, `rayon 1.12.0`, Python `3.14.6`, RDKit `2026.09.3`, Biopython `1.89`
 - **Measurement Methodology:** `n = 1` single exploratory run per workload (`ferrion.exe execute`; multi-run median & standard deviation benchmarks are planned for v0.1.2). Engine time is reported internally by Ferrion's DAG runner (`Instant::now`). Peak memory is measured via Windows `Process.PeakWorkingSet64` on the Rust host process only — **child Python worker RSS is excluded** for RDKit/Biopython workloads and will be profiled separately in v0.1.2. `Warm` indicates `.ferrion_venv` is already initialized; `Cold` includes one-time virtual environment creation and `pip` installation.
 
+#### DNA / Genomics (Pure Rust — `rust-bio` + `rayon`)
+
 | Benchmark Workload | Input Dataset Size | Condition | Engine Time | Peak Host RAM |
 | :--- | :--- | :--- | :---: | :---: |
 | **FASTQ Import → QC → Trim → Dedup (revcomp)** | **10,000 reads** × 150 bp (`3.04 MB`) | Warm / Cold (pure Rust) | **`111 ms`** | **`50.5 MB`** |
 | **FASTQ Import → QC → Trim → Dedup (revcomp)** | **100,000 reads** × 150 bp (`30.51 MB`) | Warm / Cold (pure Rust) | **`1.18 s`** | **`408.0 MB`** |
-| **SMILES Import → RDKit Standardize → Lipinski RO5** | **100 molecules** (`.csv`) | Warm (`.ferrion_venv` ready) | **`3.20 s`** | **`16.5 MB`** *(+ Python worker)* |
-| **SMILES Import → RDKit Standardize → Lipinski RO5** | **1,000 molecules** (`.csv`) | Warm (`.ferrion_venv` ready) | **`5.38 s`** | **`29.2 MB`** *(+ Python worker)* |
-| **RCSB PDB `1CRN` (Crambin) → Analysis → Contacts → Kabsch RMSD** | **327 atoms**, 46 residues (`49.5 KB`) | Warm (Biopython ready) | **`2.29 s`** | **`15.6 MB`** *(+ Python worker)* |
-| **RCSB PDB `1UBQ` (Ubiquitin) → Analysis → Contacts → Kabsch RMSD** | **660 atoms**, 76 residues (`78.6 KB`) | Warm (Biopython ready) | **`2.08 s`** | **`16.3 MB`** *(+ Python worker)* |
-| **`05_enterprise_multiomics_master_HARD.frp`** (25 nodes, 3 sub-pipelines, 5 exports) | 12 reads + 30 drugs (3D) + 130-atom PDB | Warm | **`11.06 s`** | ~35 MB *(+ 4 Python calls)* |
+
+#### Cheminformatics (RDKit Python Worker)
+
+| Benchmark Workload | Input Dataset Size | Condition | Engine Time | Peak Host RAM |
+| :--- | :--- | :--- | :---: | :---: |
+| **SMILES Import → RDKit Standardize → Lipinski RO5** | **100 molecules** (`.csv`) | Warm (`.ferrion_venv` ready) | **`3.20 s`** | **`16.5 MB`** *(+ Python RSS)* |
+| **SMILES Import → RDKit Standardize → Lipinski RO5** | **1,000 molecules** (`.csv`) | Warm (`.ferrion_venv` ready) | **`5.38 s`** | **`29.2 MB`** *(+ Python RSS)* |
 | **Cold first-ever Chemistry/RMSD run** | Creates `.ferrion_venv` + `pip install` | **Cold** (first run on new machine) | **Warm + ~30–90 s** | Network & wheel-cache dependent |
+
+#### 3D Structural Biology & Multi-Omics Showcase
+
+| Benchmark Workload | Input Dataset Size | Condition | Engine Time | Peak Host RAM |
+| :--- | :--- | :--- | :---: | :---: |
+| **RCSB PDB `1CRN` (Crambin) → Analysis → Contacts → Kabsch RMSD** | **327 atoms**, 46 residues (`49.5 KB`) | Warm (Biopython ready) | **`2.29 s`** | **`15.6 MB`** *(+ Python RSS)* |
+| **RCSB PDB `1UBQ` (Ubiquitin) → Analysis → Contacts → Kabsch RMSD** | **660 atoms**, 76 residues (`78.6 KB`) | Warm (Biopython ready) | **`2.08 s`** | **`16.3 MB`** *(+ Python RSS)* |
+| **`05_enterprise_multiomics_master_HARD.frp`** (25 node instances, 3 sub-pipelines, 5 exports) | 12 reads + 30 drugs (3D) + 130-atom PDB | Warm | **`11.06 s`** | ~35 MB *(+ 4 Python calls)* |
 
 ---
 
